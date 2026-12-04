@@ -155,9 +155,11 @@ button:focus-visible {
 }
 
 .theme-toggle {
+  -webkit-appearance: none;
+  appearance: none;
   display: inline-flex;
   align-items: center;
-  padding: 0.36rem 0.75rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 0.78rem;

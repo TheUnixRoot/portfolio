@@ -12,6 +12,7 @@ Tasks:
 
 from __future__ import annotations
 
+import hashlib
 import html
 from html.parser import HTMLParser
 from pathlib import Path
@@ -20,6 +21,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML_DIR = ROOT / "html"
+STYLE_PATH = ROOT / "assets" / "style.css"
 
 FAVICON_HREF = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
@@ -199,7 +201,12 @@ def build_footer(stem: str) -> str:
     )
 
 
-def postprocess_file(path: Path) -> None:
+def get_style_version() -> str:
+    digest = hashlib.sha256(STYLE_PATH.read_bytes()).hexdigest()
+    return digest[:8]
+
+
+def postprocess_file(path: Path, style_ver: str) -> None:
     raw = path.read_text(encoding="utf-8")
     stem = path.stem
 
@@ -211,19 +218,11 @@ def postprocess_file(path: Path) -> None:
     head_inner = head_match.group(1)
     body_inner = body_match.group(1)
 
-    # Extract stylesheet <link> tags from body so they live properly inside <head>
-    stylesheet_links: list[str] = []
-
-    def _capture_link(match: re.Match[str]) -> str:
-        tag = match.group(0)
-        if "stylesheet" in tag:
-            stylesheet_links.append(tag)
-            return ""
-        return tag
-
-    body_inner = re.sub(r"<link\b[^>]*>", _capture_link, body_inner, flags=re.IGNORECASE)
-    if not stylesheet_links and "assets/style.css" not in head_inner:
-        stylesheet_links.append('<link rel="stylesheet" href="../assets/style.css">')
+    # Remove stylesheet <link> tags from body and emit a cache-busted <link> in <head>
+    body_inner = re.sub(
+        r'<link\b[^>]*rel="stylesheet"[^>]*>', "", body_inner, flags=re.IGNORECASE
+    )
+    stylesheet_tag = f'<link rel="stylesheet" href="../assets/style.css?v={style_ver}">'
 
     # Extract <nav class="top-nav">...</nav> if present in body
     nav_html = ""
@@ -275,7 +274,7 @@ def postprocess_file(path: Path) -> None:
         f"{GOOGLE_FONTS_HTML}"
         f'<link rel="icon" type="image/svg+xml" href="{FAVICON_HREF}">'
         f"{HEAD_THEME_SCRIPT}"
-        f'{"".join(stylesheet_links)}'
+        f"{stylesheet_tag}"
     )
 
     footer_html = build_footer(stem)
@@ -296,14 +295,31 @@ def postprocess_file(path: Path) -> None:
     path.write_text(final_html, encoding="utf-8")
 
 
+def update_index_cache_buster(style_ver: str) -> None:
+    index_path = ROOT / "index.html"
+    if not index_path.exists():
+        return
+    content = index_path.read_text(encoding="utf-8")
+    updated = re.sub(
+        r'href="assets/style\.css(?:\?v=[a-f0-9]+)?"',
+        f'href="assets/style.css?v={style_ver}"',
+        content,
+    )
+    if updated != content:
+        index_path.write_text(updated, encoding="utf-8")
+        print(f"Updated cache-buster in index.html (?v={style_ver})")
+
+
 def main() -> int:
     html_files = sorted(HTML_DIR.glob("*.html"))
     if not html_files:
         print(f"No HTML files found in {HTML_DIR}", file=sys.stderr)
         return 1
+    style_ver = get_style_version()
     for html_file in html_files:
-        postprocess_file(html_file)
-        print(f"Post-processed {html_file.relative_to(ROOT)}")
+        postprocess_file(html_file, style_ver)
+        print(f"Post-processed {html_file.relative_to(ROOT)} (?v={style_ver})")
+    update_index_cache_buster(style_ver)
     return 0
 
 
