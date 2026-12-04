@@ -1,0 +1,190 @@
+:root {
+  --accent: #1e3a8a;
+  --accent-light: #eff6ff;
+  --text-main: #1f2937;
+  --text-muted: #4b5563;
+  --border: #d1d5db;
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-subtle: #f9fafb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: var(--bg-page);
+  line-height: 1.6;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+main,
+body > .cv-container,
+body {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* When Typst outputs directly into body */
+body {
+  background: var(--bg-card);
+  padding: 2.5rem 3rem;
+  margin: 2rem auto;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+}
+
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+body > nav.top-nav + h2 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  margin: 0 0 0.2rem 0;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+h2,
+h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  margin: 1.75rem 0 0.6rem 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 0.4rem 0;
+}
+
+.meta {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin: 0 0 1rem 0;
+}
+
+hr {
+  border: none;
+  border-top: 2px solid var(--text-main);
+  margin: 0.75rem 0 1.25rem 0;
+}
+
+ul {
+  margin: 0.35rem 0 0.9rem 0;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.3rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem 0;
+  font-size: 0.94rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.card {
+  display: block;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  color: inherit;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+  text-decoration: none;
+}
+
+.card-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+  font-size: 1.02rem;
+}
+
+.card-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.75rem 0 1.25rem 0;
+}
+
+.pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: 1px solid #bfdbfe;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 1.5rem 1.15rem;
+    margin: 0.75rem;
+  }
+}

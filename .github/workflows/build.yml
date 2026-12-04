@@ -1,0 +1,46 @@
+name: Build Typst Portfolio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sources/**"
+      - "assets/**"
+      - "index.html"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v4
+        with:
+          typst-version: "0.15.0"
+
+      - name: Compile Typst sources to HTML and PDF
+        run: |
+          mkdir -p html docs
+          for file in sources/*.typ; do
+            [ -e "$file" ] || continue
+            name=$(basename "$file" .typ)
+            typst compile --features html --format html "$file" "html/${name}.html"
+            typst compile "$file" "docs/${name}.pdf"
+          done
+
+      - name: Commit compiled outputs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add html/ docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: compile Typst sources to HTML and PDF"
+            git push
+          fi

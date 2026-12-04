@@ -1,0 +1,200 @@
+// AI Infrastructure & MLOps Engineering Portfolio — Juan Pedro Domínguez Berdún
+// Compiles to both PDF (docs/projects.pdf) and HTML (html/projects.html)
+
+#let accent = rgb("#1e3a8a")
+#let text-main = rgb("#1f2937")
+#let text-muted = rgb("#4b5563")
+#let border-color = rgb("#d1d5db")
+#let bg-subtle = rgb("#f9fafb")
+
+#set document(
+  title: "Juan Pedro Domínguez Berdún — AI Infrastructure & MLOps Portfolio",
+  author: "Juan Pedro Domínguez Berdún",
+)
+
+#set page(
+  paper: "a4",
+  margin: (top: 18mm, bottom: 18mm, left: 18mm, right: 18mm),
+  footer: context {
+    if target() == "paged" {
+      set text(size: 8.5pt, fill: text-muted)
+      line(length: 100%, stroke: 0.5pt + border-color)
+      v(4pt)
+      grid(
+        columns: (1fr, auto),
+        [Juan Pedro Domínguez Berdún — AI Infrastructure & MLOps Portfolio],
+        [Page #counter(page).display() of #counter(page).final().first()],
+      )
+    }
+  },
+)
+
+#set text(
+  font: ("Segoe UI", "Liberation Sans", "DejaVu Sans", "Arial"),
+  size: 9.8pt,
+  fill: text-main,
+  lang: "en",
+)
+
+#set par(leading: 0.65em, spacing: 0.9em)
+
+#show heading.where(level: 1): set text(size: 19pt, weight: "bold", fill: text-main)
+#show heading.where(level: 1): set block(below: 4pt)
+
+#show heading.where(level: 2): it => context {
+  if target() == "paged" {
+    v(8pt)
+    text(size: 11pt, weight: "bold", fill: text-main, tracking: 0.5pt, upper(it.body))
+    v(2pt)
+    line(length: 100%, stroke: 0.75pt + border-color)
+    v(4pt)
+  } else {
+    it
+  }
+}
+
+#let project(name, scope, stack, url: none, url-label: none, bullets) = {
+  block(breakable: false)[
+    #if url != none [
+      *#name* — #link(url)[#if url-label != none { url-label } else { url }] #text(size: 8.8pt, fill: text-muted)[(#scope)]
+    ] else [
+      *#name* #text(size: 8.8pt, fill: text-muted)[(#scope)]
+    ]
+    \ #text(size: 9pt, fill: accent, weight: "semibold")[#stack]
+    #v(2pt)
+    #list(indent: 4pt, body-indent: 6pt, ..bullets)
+  ]
+  v(6pt)
+}
+
+#context {
+  if target() == "html" {
+    html.elem("link", attrs: (rel: "stylesheet", href: "../assets/style.css"))
+    html.elem("nav", attrs: (class: "top-nav"), [
+      #link("../index.html")[← Back to Portfolio]
+      #text(" · ")
+      #link("cv.html")[Curriculum Vitae]
+      #text(" · ")
+      #link("studies.html")[AI Infra Studies & Benchmarks]
+    ])
+  }
+}
+
+= AI INFRASTRUCTURE & MLOPS PORTFOLIO
+#v(2pt)
+#text(size: 11pt, weight: "bold", fill: accent)[
+  Juan Pedro Domínguez Berdún — AI Serving, Agentic Orchestration & GPU Optimization
+]
+#v(3pt)
+#text(size: 9.2pt, fill: text-muted)[
+  #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
+  #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
+  #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
+]
+#v(4pt)
+#context {
+  if target() == "paged" {
+    line(length: 100%, stroke: 1.5pt + text-main)
+  } else {
+    html.elem("hr")
+  }
+}
+
+Building on 8+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, AWS, Terraform, GitOps, Observability, 100% Linux), my current engineering work focuses exclusively on *AI Infrastructure and MLOps*: serving multi-domain AI gateways, orchestrating cost-bounded agentic pipelines, and optimizing LLM inference on constrained GPU hardware.
+
+== 1. AI Serving, Routing & Cost-Control Infrastructure
+
+#project(
+  "Multi-Domain MoE Inference Gateway",
+  "Live Platform · Core in Private Repository",
+  "OpenAI-Compatible LLM Gateway · Serverless Edge · Multi-Tenant Isolation · Privacy-by-Design",
+  url: "https://topological-moe-gateway.pages.dev/",
+  url-label: "topological-moe-gateway.pages.dev",
+  (
+    [Designed and operate an OpenAI-compatible inference gateway routing requests across domain-specialized AI experts over open-weight models.],
+    [Enforces zero-retention request handling and automated PII sanitization at the gateway boundary while supporting synthetic evaluation loops to improve routing quality.],
+    [Implements multi-tenant isolation, tiered model selection, and unified observability/metering across synchronous and asynchronous workloads.],
+  ),
+)
+
+#project(
+  "Deferred Batch Inference & FinOps Scheduler",
+  "Production System · Private Repository",
+  "TypeScript · Docker · Batch Inference Orchestration · FinOps Budget Controls · GDPR Governance",
+  (
+    [Architected an asynchronous inference scheduler that decouples non-urgent agentic and batch workloads from real-time serving to reduce compute spend.],
+    [Coordinates execution across multiple inference backends (off-peak open-weight queues and managed batch APIs) with strict pre-execution budget reservation, rate-limit backoff, and idempotent state reconciliation.],
+    [Provides encrypted transient queueing, configurable data-privacy enforcement prior to model dispatch, and automated integration with Git-based engineering workflows.],
+  ),
+)
+
+#project(
+  "Agentic Orchestration & MCP Tooling Platform",
+  "Internal Platform · Private Repository",
+  "Model Context Protocol (MCP) · Schema-Validated Tooling · Deterministic Policy Guardrails",
+  (
+    [Built a standardized MCP control plane and CLI layer enabling autonomous coding and automation agents to interact safely with production web, analytics, and publishing infrastructure.],
+    [Separates probabilistic agent reasoning from deterministic policy guardrails (unit-economics validation, safety/compliance checks, and strict schema enforcement) before task dispatch.],
+    [Automates end-to-end content, evaluation, and deployment workflows backed by batch inference pipelines and edge object storage.],
+  ),
+)
+
+== 2. GPU Optimization, Quantization & ML Platform Labs
+
+#project(
+  "AI-infra-study — GPU Systems, CUDA Kernels & MLOps Lab",
+  "Public Repo & Live Portal",
+  "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · MLflow 3 · Ray Train",
+  url: "https://theunixroot.github.io/AI-infra-study/",
+  url-label: "theunixroot.github.io/AI-infra-study",
+  (
+    [Reproducible AI infrastructure lab bridging low-level GPU kernel engineering (`sm_61` tiled GEMM, online softmax, sub-2-bit quantized dot-product kernels, `nsys` profiling) with production LLM serving (`vLLM`, `SGLang`, KV-cache capacity modeling).],
+    [Implements a self-service ML platform prototype (`FastAPI` + SDK, elastic distributed training, Ray Train fault-tolerance recovery) and Kubernetes GPU scheduling topologies (`KWOK`, `Kueue`, `DCGM`, `ArgoCD`).],
+    [Includes an autonomous Worker-Auditor experimentation harness for hardware-in-the-loop quantization and kernel optimization.],
+  ),
+)
+
+#project(
+  "Qwen3.5-4B-Exp007-GTX1050-GGUF",
+  "Public Artifact on Hugging Face",
+  "llama.cpp · Mixed-Precision Quantization · Speculative Decoding (MTP) · 2 GB VRAM",
+  url: "https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF",
+  url-label: "huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF",
+  (
+    [Quantized a 4B-parameter LLM down to 1448 MiB using imatrix mixed-precision 2-bit quantization and Multi-Token Prediction (MTP) speculative decoding to sustain `21.85 tok/s` inside a 2 GB GTX 1050 (`sm_61`).],
+    [Validated perplexity (`15.79`) and KL-divergence (`0.438`) trade-offs via automated hardware-in-the-loop evaluation.],
+  ),
+)
+
+#project(
+  "LogFit — Heterogeneous Parallel Compute Scheduler",
+  "Public Repository",
+  "C++17 · Intel oneTBB · oneAPI / SYCL · OpenCL · Dynamic Load Balancing",
+  url: "https://github.com/TheUnixRoot/Logfit",
+  url-label: "github.com/TheUnixRoot/Logfit",
+  (
+    [Dynamic parallel runtime scheduler (`LogFitEngine`, `GraphScheduler`, `PipelineScheduler`) balancing compute-graph and pipeline execution across heterogeneous CPU and GPU/accelerator backends.],
+  ),
+)
+
+== 3. AI-Powered Production Workloads, RAG & Edge Inference
+
+#project(
+  "Production AI & Edge Serving Workloads",
+  "Live Services · Private Repositories",
+  "Serverless Edge Inference · Automated AI Content Pipelines · On-Device & Cloud AI",
+  (
+    [*AppleCoach* (#link("https://applecoach.app")[applecoach.app]): Live AI coaching application backed by automated batch-inference pipelines, schema-validated content generation, and edge static delivery.],
+    [*Exercise Motion API* (#link("https://b2bmodels-api.juanpe-domber.workers.dev")[b2bmodels-api.juanpe-domber.workers.dev]): Low-latency edge API serving licensed 3D biomechanics and motion assets on serverless worker infrastructure.],
+  ),
+)
+
+#project(
+  "RAG & On-Device Inference Pipelines",
+  "Public & Prototype Systems",
+  "Ollama · ChromaDB · Cloudflare Workers AI · AWS Serverless · Android C++ JNI",
+  (
+    [*ChefBot* (#link("https://github.com/TheUnixRoot/chefbot")[github.com/TheUnixRoot/chefbot]): Self-hosted local RAG pipeline combining Ollama local LLMs, ChromaDB vector retrieval, and schema-constrained JSON validation.],
+    [*Serverless RAG & On-Device STT*: Document-ingestion RAG services on Cloudflare Workers AI and AWS Lambda, plus offline on-device mobile speech-to-text inference via C++ JNI.],
+  ),
+)
