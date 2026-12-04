@@ -2,10 +2,10 @@
 // Compiles to both PDF (docs/cv.pdf) and HTML (html/cv.html)
 
 #let accent = rgb("#1e3a8a")
-#let text-main = rgb("#1f2937")
-#let text-muted = rgb("#4b5563")
-#let border-color = rgb("#d1d5db")
-#let bg-subtle = rgb("#f9fafb")
+#let text-main = rgb("#0f172a")
+#let text-muted = rgb("#475569")
+#let border-color = rgb("#cbd5e1")
+#let bg-subtle = rgb("#f8fafc")
 
 #set document(
   title: "Juan Pedro Domínguez Berdún — Curriculum Vitae",
@@ -14,15 +14,15 @@
 
 #set page(
   paper: "a4",
-  margin: (top: 18mm, bottom: 18mm, left: 18mm, right: 18mm),
+  margin: (top: 15mm, bottom: 15mm, left: 16mm, right: 16mm),
   footer: context {
     if target() == "paged" {
-      set text(size: 8.5pt, fill: text-muted)
+      set text(size: 8.2pt, fill: text-muted)
       line(length: 100%, stroke: 0.5pt + border-color)
-      v(4pt)
+      v(3pt)
       grid(
         columns: (1fr, auto),
-        [Juan Pedro Domínguez Berdún — Curriculum Vitae],
+        [Juan Pedro Domínguez Berdún — AI Infrastructure & MLOps Engineer],
         [Page #counter(page).display() of #counter(page).final().first()],
       )
     }
@@ -31,87 +31,174 @@
 
 #set text(
   font: ("Segoe UI", "Liberation Sans", "DejaVu Sans", "Arial"),
-  size: 9.8pt,
+  size: 9.3pt,
   fill: text-main,
   lang: "en",
 )
 
-#set par(leading: 0.65em, spacing: 0.9em)
+#set par(leading: 0.58em, spacing: 0.78em)
 
-#show heading.where(level: 1): set text(size: 20pt, weight: "bold", fill: text-main)
-#show heading.where(level: 1): set block(below: 4pt)
+#show heading.where(level: 1): set text(size: 18.5pt, weight: "bold", fill: text-main)
+#show heading.where(level: 1): set block(below: 3pt)
 
 #show heading.where(level: 2): it => context {
   if target() == "paged" {
-    v(8pt)
-    text(size: 11pt, weight: "bold", fill: text-main, tracking: 0.5pt, upper(it.body))
+    v(6pt)
+    text(size: 10.2pt, weight: "bold", fill: text-main, tracking: 0.5pt, upper(it.body))
     v(2pt)
     line(length: 100%, stroke: 0.75pt + border-color)
-    v(4pt)
+    v(3pt)
   } else {
     it
   }
 }
 
-#let role(title, company, dates, location: none, bullets) = {
-  block(breakable: false)[
-    #context {
-      if target() == "paged" {
-        grid(
-          columns: (1fr, auto),
-          [*#title* — #text(fill: accent, weight: "bold")[#company]],
-          text(size: 9.2pt, fill: text-muted, weight: "semibold")[#dates],
-        )
-      } else {
-        [*#title* — #text(fill: accent, weight: "bold")[#company] (#dates)]
-      }
-    }
-    #if location != none {
-      v(1pt)
-      text(size: 9pt, fill: text-muted)[#location]
-    }
-    #v(2pt)
-    #list(indent: 4pt, body-indent: 6pt, ..bullets)
-  ]
-  v(6pt)
+#let nav_link(href, label, is-active) = {
+  let attrs = (
+    class: if is-active { "nav-link active" } else { "nav-link" },
+    href: href,
+  )
+  if is-active {
+    attrs.insert("aria-current", "page")
+  }
+  html.elem("a", attrs: attrs, label)
 }
 
-// HTML stylesheet & back navigation
-#context {
-  if target() == "html" {
-    html.elem("link", attrs: (rel: "stylesheet", href: "../assets/style.css"))
-    html.elem("nav", attrs: (class: "top-nav"), [
-      #link("../index.html")[← Back to Portfolio]
-      #text(" · ")
-      #link("projects.html")[AI Infra & MLOps Portfolio]
-      #text(" · ")
-      #link("studies.html")[AI Infra Studies & Benchmarks]
+#let pv(amt) = context {
+  if target() == "paged" {
+    v(amt)
+  }
+}
+
+#let role(title, company, dates, location: none, bullets) = context {
+  if target() == "paged" {
+    block(breakable: false)[
+      #grid(
+        columns: (1fr, auto),
+        [*#title* — #text(fill: accent, weight: "bold")[#company]],
+        text(size: 8.8pt, fill: text-muted, weight: "semibold")[#dates],
+      )
+      #if location != none {
+        v(1pt)
+        text(size: 8.6pt, fill: text-muted)[#location]
+      }
+      #v(2pt)
+      #list(indent: 4pt, body-indent: 6pt, ..bullets)
+    ]
+    v(4pt)
+  } else {
+    html.elem("article", attrs: (class: "entry"), [
+      #html.elem("div", attrs: (class: "entry-header"), [
+        #html.elem("div", attrs: (class: "entry-title"), [
+          *#title* — #html.elem("span", attrs: (class: "entry-company"), [#company])
+        ])
+        #html.elem("span", attrs: (class: "entry-date"), [#dates])
+      ])
+      #if location != none {
+        html.elem("p", attrs: (class: "entry-location"), [#location])
+      }
+      #list(..bullets)
     ])
   }
 }
 
-// Header
-= JUAN PEDRO DOMÍNGUEZ BERDÚN
-#v(2pt)
-#text(size: 11.5pt, weight: "bold", fill: accent)[Senior DevOps Engineer]
-#v(3pt)
-#text(size: 9.2pt, fill: text-muted)[
-  Calle Luis Braille 5, Málaga, Spain (Remote) |
-  #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
-  #link("tel:+34629135428")[+34 629 13 54 28]
-]
-#v(4pt)
-#context {
-  if target() == "paged" {
-    line(length: 100%, stroke: 1.5pt + text-main)
+#let html_table_wrap(body) = context {
+  if target() == "html" {
+    html.elem("div", attrs: (class: "table-wrap"), body)
   } else {
-    html.elem("hr")
+    body
+  }
+}
+
+// HTML stylesheet & consistent navigation
+#context {
+  if target() == "html" {
+    html.elem("link", attrs: (rel: "stylesheet", href: "../assets/style.css"))
+    html.elem("nav", attrs: (class: "top-nav", "aria-label": "Primary"), [
+      #html.elem("div", attrs: (class: "nav-links"), [
+        #nav_link("../index.html", [Home], false)
+        #nav_link("cv.html", [CV], true)
+        #nav_link("projects.html", [Projects], false)
+        #nav_link("studies.html", [Studies], false)
+      ])
+      #html.elem("div", attrs: (class: "nav-actions"), [
+        #html.elem("button", attrs: (
+          type: "button",
+          class: "theme-toggle",
+          "data-theme-toggle": "",
+          "aria-label": "Toggle color theme",
+        ), [Dark mode])
+        #html.elem("a", attrs: (class: "btn-pdf", href: "../docs/cv.pdf", download: ""), [Download PDF])
+      ])
+    ])
+  }
+}
+
+// Document Header
+#context {
+  if target() == "paged" [
+    = JUAN PEDRO DOMÍNGUEZ BERDÚN
+    #v(2pt)
+    #text(size: 11pt, weight: "bold", fill: accent)[AI Infrastructure & MLOps Engineer · Senior DevOps & Cloud Platform]
+    #v(2pt)
+    #text(size: 8.8pt, fill: text-muted)[
+      Málaga, Spain (Remote · EU) |
+      #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
+      #link("tel:+34629135428")[+34 629 13 54 28] |
+      #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
+      #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
+      #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
+    ]
+    #v(3pt)
+    #line(length: 100%, stroke: 1.4pt + text-main)
+  ] else {
+    html.elem("header", attrs: (class: "doc-header"), [
+      = JUAN PEDRO DOMÍNGUEZ BERDÚN
+      #html.elem("p", attrs: (class: "subtitle"), [AI Infrastructure & MLOps Engineer · Senior DevOps & Cloud Platform])
+      #html.elem("p", attrs: (class: "meta"), [
+        Málaga, Spain (Remote · EU) ·
+        #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
+        #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
+        #link("https://github.com/TheUnixRoot")[GitHub] ·
+        #link("https://huggingface.co/Theunixroot")[Hugging Face]
+      ])
+    ])
   }
 }
 
 // About Me
 == About Me
-DevOps Engineer working in infrastructure teams since 2017, moving from on-premises setups to cloud-native platforms. Day-to-day focus on Kubernetes, AWS, Terraform, GitOps (Flux CD, ArgoCD), observability (Prometheus, Grafana, Mimir), and 100% Linux environments. I enjoy automating repetitive work so development teams can focus on building software. Currently studying AI Infrastructure and MLOps on the side, with the long-term goal of growing into a Platform Architect role.
+Cloud-native infrastructure and platform engineer with 9+ years designing, automating, and operating production systems (Kubernetes, AWS, Terraform, GitOps, observability, 100% Linux) — now applied directly to *AI Infrastructure & MLOps*. Focused on multi-tenant LLM serving and routing gateways, FinOps deferred batch scheduling, deterministic MCP agent control planes, and low-VRAM CUDA/quantization optimization.
+
+// Selected AI Infrastructure Systems
+== Selected AI Infrastructure Systems
+- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels via an autonomous multi-agent optimization loop (#link("https://github.com/TheUnixRoot/llama.cpp")[github.com/TheUnixRoot/llama.cpp] · #context { if target() == "html" { link("projects.html")[Portfolio] } else { link("https://theunixroot.github.io/AI-infra-study/")[AI-infra-study] } }).
+- *Low-VRAM 4B LLM Quantization (`Qwen3.5-4B-Exp007-GTX1050-GGUF`)*: Compressed a *4B LLM in 1.45 GB VRAM* (`1448 MiB`, mixed-precision 2-bit GGUF + MTP speculative decoding) sustaining `21.85 tok/s` at `15.79` perplexity (#link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[Hugging Face]).
+- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#link("https://topological-moe-gateway.pages.dev/")[topological-moe-gateway.pages.dev]), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { link("https://github.com/TheUnixRoot/AI-infra-study")[Architecture & Labs] } }).
+
+// Technical Skills
+== Technical Skills
+
+#html_table_wrap(
+  table(
+    columns: (30%, 70%),
+    stroke: (x: none, y: 0.5pt + border-color),
+    inset: (x: 5pt, y: 4.5pt),
+    fill: (_, row) => if row == 0 { bg-subtle } else { none },
+    table.header(
+      [*Domain*],
+      [*Technologies & Tools*],
+    ),
+    [*AI Infra, LLM Serving & GPU*], [vLLM, SGLang, llama.cpp, CUDA C++ (`sm_61`), Quantization (GGUF/PQ2), MLflow 3, Ray Train, MCP, Ollama, ChromaDB, FinOps Batch Scheduling],
+    [*Orchestration & GitOps*], [Kubernetes (EKS, AKS, Managed K8s), Flux CD, ArgoCD, Helm, Docker, Docker Swarm, AWS ECS],
+    [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Serverless Framework],
+    [*IaC & Configuration*], [Terraform, Terragrunt, Ansible, Chef, Puppet],
+    [*Observability*], [Prometheus, Grafana, Mimir, Datadog, ELK Stack, Zabbix],
+    [*Scripting & Languages*], [Python, Bash, PowerShell (scripting & automation); C\#, Java, C++, JavaScript, TypeScript],
+    [*CI/CD & Source Control*], [GitLab CI/CD, Azure DevOps, Bamboo, Octopus Deploy, Git],
+    [*OS, Data & Messaging*], [Linux (100% current production), Windows, PostgreSQL, MS SQL, MongoDB, RabbitMQ],
+  )
+)
 
 // Professional Experience
 == Professional Experience
@@ -122,10 +209,10 @@ DevOps Engineer working in infrastructure teams since 2017, moving from on-premi
   "Jan 2025 – Present",
   location: "Málaga, Spain · Remote",
   (
-    [Managing production infrastructure on AWS and Kubernetes in a 100% Linux environment.],
-    [Handling GitOps deployments with Flux CD for Python-based backend services and serverless workloads on AWS Lambda.],
-    [Maintaining and scaling the monitoring stack with Prometheus, Grafana, and Mimir.],
-    [Automating daily infrastructure tasks and tooling with Python and Bash scripting.],
+    [Architect and operate production AWS and Kubernetes infrastructure in a 100% Linux environment, ensuring reliable platform operations.],
+    [Drive GitOps deployments with Flux CD across Python backend services and serverless AWS Lambda workloads.],
+    [Scale and maintain the observability stack (Prometheus, Grafana, Mimir) for cluster health, alerting, and capacity visibility.],
+    [Automate operational workflows and infrastructure tooling in Python and Bash to eliminate manual toil.],
   ),
 )
 
@@ -135,11 +222,10 @@ DevOps Engineer working in infrastructure teams since 2017, moving from on-premi
   "Mar 2022 – Dec 2024",
   location: "Remote",
   (
-    [Provisioned AWS infrastructure (ECS, API Gateway, CloudFront, CloudWatch, Lambda) with Terraform, Terragrunt, and Serverless Framework.],
-    [Monitored services and EC2 instances with Prometheus, Grafana, and Zabbix.],
-    [Wrote CI/CD pipeline jobs and internal DevOps scripts in Python, PowerShell, and C\#.],
-    [Migrated workloads from on-premises and Azure to AWS, and moved legacy Elastic Beanstalk / ASP.NET apps to ECS and Serverless while planning EKS/AKS adoption.],
-    [Supported and mentored teammates on infrastructure changes, security standards, and certifications.],
+    [Provisioned and standardized AWS infrastructure (ECS, API Gateway, CloudFront, CloudWatch, Lambda) with Terraform, Terragrunt, and Serverless Framework.],
+    [Led workload migrations from on-premises and Azure into AWS, modernizing legacy Elastic Beanstalk / ASP.NET services onto ECS and Serverless while planning EKS/AKS adoption.],
+    [Implemented monitoring and alerting across services and EC2 fleets with Prometheus, Grafana, and Zabbix.],
+    [Engineered CI/CD pipelines and internal automation scripts in Python, PowerShell, and C\#, and mentored teammates on IaC, security baselines, and cloud certifications.],
   ),
 )
 
@@ -149,8 +235,8 @@ DevOps Engineer working in infrastructure teams since 2017, moving from on-premi
   "Dec 2020 – Mar 2022",
   location: "Remote",
   (
-    [Built and deployed services with GitLab CI/CD on Docker Swarm, and planned the migration to hybrid-cloud Kubernetes (AWS and Azure).],
-    [Managed IaC with Terraform, configured Swarm nodes with Ansible, and automated operations with Python scripts.],
+    [Built and automated GitLab CI/CD delivery pipelines on Docker Swarm, and architected the migration roadmap to hybrid-cloud Kubernetes (AWS and Azure).],
+    [Codified infrastructure with Terraform, automated Swarm node configuration via Ansible, and streamlined operations with Python tooling.],
   ),
 )
 
@@ -160,8 +246,8 @@ DevOps Engineer working in infrastructure teams since 2017, moving from on-premi
   "Jan 2020 – Dec 2020",
   location: "Málaga / Remote",
   (
-    [Deployed and supported apps on managed Kubernetes (Azure & AWS) via GitLab CI/CD and Terraform for Dacadoo (Apr–Dec 2020), and maintained Terraform IaC for Perfect Channel (Jan–Apr 2020).],
-    [Worked with the DevOps Lead to migrate internal ops scripts to Azure Functions and API Management.],
+    [Operated and deployed applications on managed Kubernetes (AKS & EKS) via GitLab CI/CD and Terraform for Dacadoo (Apr–Dec 2020), and maintained Terraform IaC for Perfect Channel (Jan–Apr 2020).],
+    [Partnered with the DevOps Lead to migrate internal operational scripts to serverless Azure Functions and API Management.],
   ),
 )
 
@@ -170,46 +256,20 @@ DevOps Engineer working in infrastructure teams since 2017, moving from on-premi
   "Verisk – Specialty Business Solutions",
   "Jul 2017 – Dec 2019",
   (
-    [Deployed applications to AWS (EC2, S3) using Azure DevOps, GitLab, Terraform, Chef, and Octopus Deploy.],
-    [Built automated delivery pipelines and was the main developer of a C\# deployment tool for on-premises customer datacenters.],
+    [Automated application delivery to AWS (EC2, S3) using Azure DevOps, GitLab, Terraform, Chef, and Octopus Deploy.],
+    [Built automated deployment pipelines and spearheaded development of a C\# deployment tool for on-premises customer datacenters.],
   ),
-)
-
-// Technical Skills
-== Technical Skills
-
-#table(
-  columns: (30%, 70%),
-  stroke: (x: none, y: 0.5pt + border-color),
-  inset: (x: 6pt, y: 6pt),
-  fill: (_, row) => if row == 0 { bg-subtle } else { none },
-  table.header(
-    [*Domain*],
-    [*Technologies & Tools*],
-  ),
-  [*Orchestration & GitOps*], [Kubernetes (EKS, AKS, Managed K8s), Flux CD, ArgoCD, Helm, Docker, Docker Swarm, AWS ECS],
-  [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Serverless Framework],
-  [*IaC & Configuration*], [Terraform, Terragrunt, Ansible, Chef, Puppet],
-  [*Observability*], [Prometheus, Grafana, Mimir, Datadog, ELK Stack, Zabbix],
-  [*Scripting & Languages*], [Python, Bash, PowerShell (scripting & automation); C\#, Java, C++, JavaScript],
-  [*CI/CD & Source Control*], [GitLab CI/CD, Azure DevOps, Bamboo, Octopus Deploy, Git],
-  [*OS, Data & Messaging*], [Linux (100% current production), Windows, PostgreSQL, MS SQL, MongoDB, RabbitMQ],
 )
 
 // Education & Continuous Training
 == Education & Continuous Training
 
+*B.Sc. in Computer Science — University of Málaga* (2014 – 2018) \
+8.5/10 average with 11 merits
+
+#pv(2pt)
 *AI Infrastructure & MLOps — Continuous Training (Ongoing)* \
-Self-directed study program: #link("https://theunixroot.github.io/AI-infra-study")[theunixroot.github.io/AI-infra-study]
+Reproducible GPU systems, LLM serving, and MLOps study program: #link("https://theunixroot.github.io/AI-infra-study")[theunixroot.github.io/AI-infra-study]
 
-#v(4pt)
-*B.Sc. in Computer Science — University of Málaga* \
-2014 – 2018 · 8.5/10 average with 11 merits
-
-#v(4pt)
-*Technical Courses (Udemy)* \
-Mastering GitOps with ArgoCD · ArgoCD Essential Guide for End Users with Practice · Terraform Associate (2020) · AWS Lambda and Serverless Framework · AWS Serverless APIs and Apps · Puppet for Beginners
-
-// Core Competencies
-== Core Competencies
-Leadership · Proactivity · Problem Solving · Curiosity & Continuous Learning · Team Collaboration · Time Management · Flexibility · Social Skills
+#pv(2pt)
+*Continuous Technical Training:* GitOps/ArgoCD · Terraform · AWS Serverless · Puppet

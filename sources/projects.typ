@@ -2,10 +2,10 @@
 // Compiles to both PDF (docs/projects.pdf) and HTML (html/projects.html)
 
 #let accent = rgb("#1e3a8a")
-#let text-main = rgb("#1f2937")
-#let text-muted = rgb("#4b5563")
-#let border-color = rgb("#d1d5db")
-#let bg-subtle = rgb("#f9fafb")
+#let text-main = rgb("#0f172a")
+#let text-muted = rgb("#475569")
+#let border-color = rgb("#cbd5e1")
+#let bg-subtle = rgb("#f8fafc")
 
 #set document(
   title: "Juan Pedro Domínguez Berdún — AI Infrastructure & MLOps Portfolio",
@@ -14,12 +14,12 @@
 
 #set page(
   paper: "a4",
-  margin: (top: 18mm, bottom: 18mm, left: 18mm, right: 18mm),
+  margin: (top: 16mm, bottom: 16mm, left: 16mm, right: 16mm),
   footer: context {
     if target() == "paged" {
-      set text(size: 8.5pt, fill: text-muted)
+      set text(size: 8.2pt, fill: text-muted)
       line(length: 100%, stroke: 0.5pt + border-color)
-      v(4pt)
+      v(3pt)
       grid(
         columns: (1fr, auto),
         [Juan Pedro Domínguez Berdún — AI Infrastructure & MLOps Portfolio],
@@ -31,76 +31,131 @@
 
 #set text(
   font: ("Segoe UI", "Liberation Sans", "DejaVu Sans", "Arial"),
-  size: 9.8pt,
+  size: 9.4pt,
   fill: text-main,
   lang: "en",
 )
 
-#set par(leading: 0.65em, spacing: 0.9em)
+#set par(leading: 0.6em, spacing: 0.85em)
 
-#show heading.where(level: 1): set text(size: 19pt, weight: "bold", fill: text-main)
-#show heading.where(level: 1): set block(below: 4pt)
+#show heading.where(level: 1): set text(size: 18pt, weight: "bold", fill: text-main)
+#show heading.where(level: 1): set block(below: 3pt)
 
 #show heading.where(level: 2): it => context {
   if target() == "paged" {
-    v(8pt)
-    text(size: 11pt, weight: "bold", fill: text-main, tracking: 0.5pt, upper(it.body))
+    v(7pt)
+    text(size: 10.5pt, weight: "bold", fill: text-main, tracking: 0.5pt, upper(it.body))
     v(2pt)
     line(length: 100%, stroke: 0.75pt + border-color)
-    v(4pt)
+    v(3pt)
   } else {
     it
   }
 }
 
-#let project(name, scope, stack, url: none, url-label: none, bullets) = {
-  block(breakable: false)[
-    #if url != none [
-      *#name* — #link(url)[#if url-label != none { url-label } else { url }] #text(size: 8.8pt, fill: text-muted)[(#scope)]
-    ] else [
-      *#name* #text(size: 8.8pt, fill: text-muted)[(#scope)]
+#let nav_link(href, label, is-active) = {
+  let attrs = (
+    class: if is-active { "nav-link active" } else { "nav-link" },
+    href: href,
+  )
+  if is-active {
+    attrs.insert("aria-current", "page")
+  }
+  html.elem("a", attrs: attrs, label)
+}
+
+#let project(name, scope, stack, url: none, url-label: none, bullets) = context {
+  if target() == "paged" {
+    block(breakable: false)[
+      #if url != none [
+        *#name* — #link(url)[#if url-label != none { url-label } else { url }] #text(size: 8.6pt, fill: text-muted)[(#scope)]
+      ] else [
+        *#name* #text(size: 8.6pt, fill: text-muted)[(#scope)]
+      ]
+      \ #text(size: 8.8pt, fill: accent, weight: "semibold")[#stack]
+      #v(2pt)
+      #list(indent: 4pt, body-indent: 6pt, ..bullets)
     ]
-    \ #text(size: 9pt, fill: accent, weight: "semibold")[#stack]
-    #v(2pt)
-    #list(indent: 4pt, body-indent: 6pt, ..bullets)
-  ]
-  v(6pt)
+    v(5pt)
+  } else {
+    html.elem("article", attrs: (class: "project-card"), [
+      #html.elem("div", attrs: (class: "project-header"), [
+        #html.elem("div", attrs: (class: "project-title-row"), [
+          #html.elem("h4", attrs: (class: "project-title"), [#name])
+          #html.elem("span", attrs: (class: "scope-badge"), [#scope])
+        ])
+        #if url != none {
+          html.elem("a", attrs: (class: "project-link", href: url), [
+            #if url-label != none { url-label } else { url } ↗
+          ])
+        }
+      ])
+      #html.elem("div", attrs: (class: "tech-stack"), {
+        for tech in stack.split(" · ") {
+          html.elem("span", attrs: (class: "tech-pill"), [#tech])
+        }
+      })
+      #list(..bullets)
+    ])
+  }
 }
 
 #context {
   if target() == "html" {
     html.elem("link", attrs: (rel: "stylesheet", href: "../assets/style.css"))
-    html.elem("nav", attrs: (class: "top-nav"), [
-      #link("../index.html")[← Back to Portfolio]
-      #text(" · ")
-      #link("cv.html")[Curriculum Vitae]
-      #text(" · ")
-      #link("studies.html")[AI Infra Studies & Benchmarks]
+    html.elem("nav", attrs: (class: "top-nav", "aria-label": "Primary"), [
+      #html.elem("div", attrs: (class: "nav-links"), [
+        #nav_link("../index.html", [Home], false)
+        #nav_link("cv.html", [CV], false)
+        #nav_link("projects.html", [Projects], true)
+        #nav_link("studies.html", [Studies], false)
+      ])
+      #html.elem("div", attrs: (class: "nav-actions"), [
+        #html.elem("button", attrs: (
+          type: "button",
+          class: "theme-toggle",
+          "data-theme-toggle": "",
+          "aria-label": "Toggle color theme",
+        ), [Dark mode])
+        #html.elem("a", attrs: (class: "btn-pdf", href: "../docs/projects.pdf", download: ""), [Download PDF])
+      ])
     ])
   }
 }
 
-= AI INFRASTRUCTURE & MLOPS PORTFOLIO
-#v(2pt)
-#text(size: 11pt, weight: "bold", fill: accent)[
-  Juan Pedro Domínguez Berdún — AI Serving, Agentic Orchestration & GPU Optimization
-]
-#v(3pt)
-#text(size: 9.2pt, fill: text-muted)[
-  #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
-  #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
-  #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
-]
-#v(4pt)
 #context {
-  if target() == "paged" {
-    line(length: 100%, stroke: 1.5pt + text-main)
-  } else {
-    html.elem("hr")
+  if target() == "paged" [
+    = AI INFRASTRUCTURE & MLOPS PORTFOLIO
+    #v(2pt)
+    #text(size: 10.8pt, weight: "bold", fill: accent)[
+      Juan Pedro Domínguez Berdún — AI Serving, Agentic Orchestration & GPU Optimization
+    ]
+    #v(2pt)
+    #text(size: 8.8pt, fill: text-muted)[
+      Málaga, Spain (Remote · EU) |
+      #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
+      #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
+      #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
+      #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
+    ]
+    #v(3pt)
+    #line(length: 100%, stroke: 1.4pt + text-main)
+  ] else {
+    html.elem("header", attrs: (class: "doc-header"), [
+      = AI INFRASTRUCTURE & MLOPS PORTFOLIO
+      #html.elem("p", attrs: (class: "subtitle"), [Juan Pedro Domínguez Berdún — AI Serving, Agentic Orchestration & GPU Optimization])
+      #html.elem("p", attrs: (class: "meta"), [
+        Málaga, Spain (Remote · EU) ·
+        #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
+        #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
+        #link("https://github.com/TheUnixRoot")[GitHub] ·
+        #link("https://huggingface.co/Theunixroot")[Hugging Face]
+      ])
+    ])
   }
 }
 
-Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, AWS, Terraform, GitOps, Observability, 100% Linux), my current engineering work focuses exclusively on *AI Infrastructure and MLOps*: serving multi-domain AI gateways, orchestrating cost-bounded agentic pipelines, and optimizing LLM inference on constrained GPU hardware.
+Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, AWS, Terraform, GitOps, Observability, 100% Linux), my current engineering work focuses on *AI Infrastructure and MLOps*: serving multi-domain AI gateways, orchestrating cost-bounded agentic pipelines, and optimizing LLM inference on constrained GPU hardware.
 
 == 1. AI Serving, Routing & Cost-Control Infrastructure
 
