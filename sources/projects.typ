@@ -100,7 +100,7 @@
   }
 }
 
-Building on 8+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, AWS, Terraform, GitOps, Observability, 100% Linux), my current engineering work focuses exclusively on *AI Infrastructure and MLOps*: serving multi-domain AI gateways, orchestrating cost-bounded agentic pipelines, and optimizing LLM inference on constrained GPU hardware.
+Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, AWS, Terraform, GitOps, Observability, 100% Linux), my current engineering work focuses exclusively on *AI Infrastructure and MLOps*: serving multi-domain AI gateways, orchestrating cost-bounded agentic pipelines, and optimizing LLM inference on constrained GPU hardware.
 
 == 1. AI Serving, Routing & Cost-Control Infrastructure
 
