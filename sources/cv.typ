@@ -64,12 +64,6 @@
   html.elem("a", attrs: attrs, label)
 }
 
-#let pv(amt) = context {
-  if target() == "paged" {
-    v(amt)
-  }
-}
-
 #let role(title, company, dates, location: none, bullets) = context {
   if target() == "paged" {
     block(breakable: false)[
@@ -110,6 +104,14 @@
   }
 }
 
+#let safe_link(url, label) = context {
+  if target() == "paged" {
+    box[#link(url)[#label]]
+  } else {
+    link(url)[#label]
+  }
+}
+
 // HTML stylesheet & consistent navigation
 #context {
   if target() == "html" {
@@ -141,15 +143,20 @@
     #v(2pt)
     #text(size: 11pt, weight: "bold", fill: accent)[AI Infrastructure & MLOps Engineer · Senior DevOps & Cloud Platform]
     #v(2pt)
-    #text(size: 8.8pt, fill: text-muted)[
-      Málaga, Spain (Remote · EU) |
-      #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
-      #link("tel:+34629135428")[+34 629 13 54 28] |
-      #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
-      #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
-      #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
+    #block(spacing: 2pt)[
+      #text(size: 8.8pt, fill: text-muted)[
+        Málaga, Spain (Remote · EU) |
+        #safe_link("mailto:juanpe.domber@gmail.com", [juanpe.domber\@gmail.com]) |
+        #safe_link("tel:+34629135428", [+34 629 13 54 28])
+      ]
     ]
-    #v(3pt)
+    #block(spacing: 3pt)[
+      #text(size: 8.8pt, fill: text-muted)[
+        #safe_link("https://www.linkedin.com/in/juanpedomber", [linkedin.com/in/juanpedomber]) |
+        #safe_link("https://github.com/TheUnixRoot", [github.com/TheUnixRoot]) |
+        #safe_link("https://huggingface.co/Theunixroot", [huggingface.co/Theunixroot])
+      ]
+    ]
     #line(length: 100%, stroke: 1.4pt + text-main)
   ] else {
     html.elem("header", attrs: (class: "doc-header"), [
@@ -172,33 +179,9 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
 
 // Selected AI Infrastructure Systems
 == Selected AI Infrastructure Systems
-- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels via an autonomous multi-agent optimization loop (#link("https://github.com/TheUnixRoot/llama.cpp")[github.com/TheUnixRoot/llama.cpp] · #context { if target() == "html" { link("projects.html")[Portfolio] } else { link("https://theunixroot.github.io/AI-infra-study/")[AI-infra-study] } }).
-- *Low-VRAM 4B LLM Quantization (`Qwen3.5-4B-Exp007-GTX1050-GGUF`)*: Compressed a *4B LLM in 1.45 GB VRAM* (`1448 MiB`, mixed-precision 2-bit GGUF + MTP speculative decoding) sustaining `21.85 tok/s` at `15.79` perplexity (#link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[Hugging Face]).
-- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#link("https://topological-moe-gateway.pages.dev/")[topological-moe-gateway.pages.dev]), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { link("https://github.com/TheUnixRoot/AI-infra-study")[Architecture & Labs] } }).
-
-// Technical Skills
-== Technical Skills
-
-#html_table_wrap(
-  table(
-    columns: (30%, 70%),
-    stroke: (x: none, y: 0.5pt + border-color),
-    inset: (x: 5pt, y: 4.5pt),
-    fill: (_, row) => if row == 0 { bg-subtle } else { none },
-    table.header(
-      [*Domain*],
-      [*Technologies & Tools*],
-    ),
-    [*AI Infra, LLM Serving & GPU*], [vLLM, SGLang, llama.cpp, CUDA C++ (`sm_61`), Quantization (GGUF/PQ2), MLflow 3, Ray Train, MCP, Ollama, ChromaDB, FinOps Batch Scheduling],
-    [*Orchestration & GitOps*], [Kubernetes (EKS, AKS, Managed K8s), Flux CD, ArgoCD, Helm, Docker, Docker Swarm, AWS ECS],
-    [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Serverless Framework],
-    [*IaC & Configuration*], [Terraform, Terragrunt, Ansible, Chef, Puppet],
-    [*Observability*], [Prometheus, Grafana, Mimir, Datadog, ELK Stack, Zabbix],
-    [*Scripting & Languages*], [Python, Bash, PowerShell (scripting & automation); C\#, Java, C++, JavaScript, TypeScript],
-    [*CI/CD & Source Control*], [GitLab CI/CD, Azure DevOps, Bamboo, Octopus Deploy, Git],
-    [*OS, Data & Messaging*], [Linux (100% current production), Windows, PostgreSQL, MS SQL, MongoDB, RabbitMQ],
-  )
-)
+- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels via an autonomous multi-agent optimization loop (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Portfolio]) } }).
+- *Low-VRAM 4B LLM Quantization (`Qwen3.5-4B-Exp007-GTX1050-GGUF`)*: Compressed a *4B LLM in 1.45 GB VRAM* (`1448 MiB`, mixed-precision 2-bit GGUF + MTP speculative decoding) sustaining `21.85 tok/s` at `15.79` perplexity (#safe_link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF", [Hugging Face])).
+- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#safe_link("https://topological-moe-gateway.pages.dev/", [topological-moe-gateway.pages.dev])), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Architecture & Systems]) } }).
 
 // Professional Experience
 == Professional Experience
@@ -261,15 +244,43 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
   ),
 )
 
+// Technical Skills
+== Technical Skills
+
+#html_table_wrap(
+  table(
+    columns: (30%, 70%),
+    stroke: (x: none, y: 0.5pt + border-color),
+    inset: (x: 5pt, y: 4.5pt),
+    fill: (_, row) => if row == 0 { bg-subtle } else { none },
+    table.header(
+      [*Domain*],
+      [*Technologies & Tools*],
+    ),
+    [*AI Infra, LLM Serving & GPU*], [vLLM, SGLang, llama.cpp, CUDA C++ (`sm_61`), Quantization (GGUF/PQ2), MLflow 3, Ray Train, MCP, Ollama, ChromaDB, FinOps Batch Scheduling],
+    [*Orchestration & GitOps*], [Kubernetes (EKS, AKS, Managed K8s), Flux CD, ArgoCD, Helm, Docker, Docker Swarm, AWS ECS],
+    [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Serverless Framework],
+    [*IaC & Configuration*], [Terraform, Terragrunt, Ansible, Chef, Puppet],
+    [*Observability*], [Prometheus, Grafana, Mimir, Datadog, ELK Stack, Zabbix],
+    [*Scripting & Languages*], [Python, Bash, PowerShell (scripting & automation); C\#, Java, C++, JavaScript, TypeScript],
+    [*CI/CD & Source Control*], [GitLab CI/CD, Azure DevOps, Bamboo, Octopus Deploy, Git],
+    [*OS, Data & Messaging*], [Linux (100% current production), Windows, PostgreSQL, MS SQL, MongoDB, RabbitMQ],
+  )
+)
+
 // Education & Continuous Training
 == Education & Continuous Training
 
-*B.Sc. in Computer Science — University of Málaga* (2014 – 2018) \
-8.5/10 average with 11 merits
+#block(breakable: false, above: 4pt, below: 8pt)[
+  *AI Infrastructure & MLOps — Continuous Training (Ongoing)* \
+  Reproducible GPU systems, LLM serving, and MLOps study program: #safe_link("https://theunixroot.github.io/AI-infra-study", [theunixroot.github.io/AI-infra-study])
+]
 
-#pv(2pt)
-*AI Infrastructure & MLOps — Continuous Training (Ongoing)* \
-Reproducible GPU systems, LLM serving, and MLOps study program: #link("https://theunixroot.github.io/AI-infra-study")[theunixroot.github.io/AI-infra-study]
+#block(breakable: false, above: 6pt, below: 8pt)[
+  *B.Sc. in Computer Science — University of Málaga (2014 – 2018)* \
+  8.5/10 average with 11 merits
+]
 
-#pv(2pt)
-*Continuous Technical Training:* GitOps/ArgoCD · Terraform · AWS Serverless · Puppet
+#block(breakable: false, above: 6pt, below: 0pt)[
+  *Continuous Technical Training:* GitOps/ArgoCD · Terraform · AWS Serverless · Puppet
+]
