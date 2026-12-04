@@ -193,10 +193,6 @@ def build_footer(stem: str) -> str:
         '<a href="studies.html">Studies</a>'
         f'<a href="{pdf_href}" download>{pdf_label}</a>'
         "</div>"
-        '<p class="footer-note">'
-        "Generated from Typst single-source documents (<code>sources/*.typ</code>) · "
-        "HTML &amp; ATS-ready PDF stay synchronized"
-        "</p>"
         "</footer>"
     )
 
