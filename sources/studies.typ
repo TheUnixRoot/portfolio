@@ -116,7 +116,7 @@ Self-directed, Master's-level technical curriculum and reproducible GPU/edge ben
   [*`b5_6_ml_platform_lab`*], [Self-service ML platform (`torchrun` + Ray Train)], [`60/60` fault-tolerance tests passing],
 )
 
-*Published Model Artifact*: #link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[`Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF`] (Apache-2.0, GGUF mixed-precision `IQ2_XXS` + MTP speculative decoding).
+*Published Artifacts*: #link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[`Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF`] (Apache-2.0, GGUF mixed-precision `IQ2_XXS` + MTP speculative decoding) · #link("https://github.com/TheUnixRoot/llama.cpp")[`TheUnixRoot/llama.cpp`] (multi-agent CUDA `sm_61` optimization fork).
 
 == Formal Education & Technical Certifications
 

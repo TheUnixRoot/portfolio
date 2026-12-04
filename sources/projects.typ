@@ -142,6 +142,18 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
 == 2. GPU Optimization, Quantization & ML Platform Labs
 
 #project(
+  "llama.cpp (Fork) — Multi-Agent CUDA Kernel Optimization (sm_61)",
+  "Public Repository",
+  "CUDA C++ · Pascal sm_61 (GTX 1050) · Multi-Agent Chatrooms · Sub-2-Bit & MTP Kernels",
+  url: "https://github.com/TheUnixRoot/llama.cpp",
+  url-label: "github.com/TheUnixRoot/llama.cpp",
+  (
+    [Custom `llama.cpp` fork (`prism` branch) hosting CUDA kernel optimizations targeting NVIDIA Pascal (`sm_61`, GTX 1050 2 GB).],
+    [Optimized via an autonomous multi-agent chatroom workflow where specialized agents iteratively propose, benchmark, and audit kernel-level changes (`+53.4%` token-generation throughput on `PQ2_0 + Q8_1 __dp4a` kernels and `67.82 tok/s` with MTP speculative decoding).],
+  ),
+)
+
+#project(
   "AI-infra-study — GPU Systems, CUDA Kernels & MLOps Lab",
   "Public Repo & Live Portal",
   "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · MLflow 3 · Ray Train",
