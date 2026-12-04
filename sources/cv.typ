@@ -127,7 +127,7 @@
           class: "theme-toggle",
           "data-theme-toggle": "",
           "aria-label": "Toggle color theme",
-        ), [Dark mode])
+        ), [Dark])
         #html.elem("a", attrs: (class: "btn-pdf", href: "../docs/cv.pdf", download: ""), [Download PDF])
       ])
     ])

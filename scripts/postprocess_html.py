@@ -23,9 +23,18 @@ HTML_DIR = ROOT / "html"
 
 FAVICON_HREF = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='6' fill='%231e3a8a'/%3E"
+    "%3Crect width='32' height='32' rx='6' fill='%231d3b8b'/%3E"
     "%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' "
-    "font-size='14' font-weight='700' fill='%23ffffff'%3EJP%3C/text%3E%3C/svg%3E"
+    "font-size='14' font-weight='700' fill='%23f7f5f0'%3EJP%3C/text%3E%3C/svg%3E"
+)
+
+GOOGLE_FONTS_HTML = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='
+    'Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&'
+    'family=IBM+Plex+Mono:wght@400;500;600&'
+    'family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">'
 )
 
 PAGE_META = {
@@ -66,7 +75,8 @@ HEAD_THEME_SCRIPT = (
 BODY_THEME_SCRIPT = (
     '<script>(function(){var b=document.querySelector("[data-theme-toggle]");if(!b)return;'
     'function sync(){var d=document.documentElement.getAttribute("data-theme")==="dark";'
-    'b.textContent=d?"Light mode":"Dark mode";b.setAttribute("aria-pressed",d?"true":"false");}'
+    'b.textContent=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");'
+    'b.setAttribute("title",d?"Switch to light mode":"Switch to dark mode");}'
     'sync();b.addEventListener("click",function(){'
     'var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";'
     'document.documentElement.setAttribute("data-theme",n);'
@@ -249,6 +259,7 @@ def postprocess_file(path: Path) -> None:
     head_clean = re.sub(r'<meta\b[^>]*property="og:[^"]+"[^>]*>', "", head_clean, flags=re.IGNORECASE)
     head_clean = re.sub(r'<meta\b[^>]*name="color-scheme"[^>]*>', "", head_clean, flags=re.IGNORECASE)
     head_clean = re.sub(r'<link\b[^>]*rel="icon"[^>]*>', "", head_clean, flags=re.IGNORECASE)
+    head_clean = re.sub(r'<link\b[^>]*rel="preconnect"[^>]*>', "", head_clean, flags=re.IGNORECASE)
     head_clean = re.sub(r'<link\b[^>]*rel="stylesheet"[^>]*>', "", head_clean, flags=re.IGNORECASE)
     head_clean = re.sub(r"<script>.*?</script>", "", head_clean, flags=re.DOTALL | re.IGNORECASE)
 
@@ -261,6 +272,7 @@ def postprocess_file(path: Path) -> None:
         f'<meta property="og:description" content="{desc_esc}">'
         '<meta property="og:type" content="website">'
         '<meta name="color-scheme" content="light dark">'
+        f"{GOOGLE_FONTS_HTML}"
         f'<link rel="icon" type="image/svg+xml" href="{FAVICON_HREF}">'
         f"{HEAD_THEME_SCRIPT}"
         f'{"".join(stylesheet_links)}'
