@@ -21,7 +21,7 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="assets/style.css?v=b3cd6c28">
+  <link rel="stylesheet" href="assets/style.css?v=d0ea4eee">
 </head>
 <body>
   <div class="page-shell">
@@ -127,6 +127,58 @@
         </div>
       </section>
 
+      <!-- ANIMATION_SLOT_START -->
+      <section class="editorial-section" id="interactive-lab" aria-labelledby="anim-slot-heading">
+        <div class="section-head">
+          <h2 id="anim-slot-heading">MoE Pruning &amp; Sub-2-Bit Compression Pipeline</h2>
+          <span class="section-note">Interactive vertical architecture walkthrough</span>
+        </div>
+
+        <div class="anim-stage anim-studio" id="anim-stage" data-anim-slot="ready" role="region" aria-label="Interactive MoE pruning and ternary quantization pipeline">
+          <div class="anim-toolbar">
+            <span class="anim-stage-heading" data-anim-stage-label>01 · Large MoE Model (256 experts/layer)</span>
+            <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="true">Pause</button>
+          </div>
+
+          <div class="anim-steps" role="tablist" aria-label="Pipeline stages">
+            <button type="button" class="anim-step is-active" data-anim-step="0">01 Large MoE</button>
+            <button type="button" class="anim-step" data-anim-step="1">02 Prune</button>
+            <button type="button" class="anim-step" data-anim-step="2">03 Healing</button>
+            <button type="button" class="anim-step" data-anim-step="3">04 1.7 bpw</button>
+            <button type="button" class="anim-step" data-anim-step="4">05 KL-QAT</button>
+            <button type="button" class="anim-step" data-anim-step="5">06 Target</button>
+          </div>
+
+          <div class="anim-metrics">
+            <div class="anim-metric">
+              <span class="anim-metric-label">Parameters</span>
+              <span class="anim-metric-val" data-metric="params">35B</span>
+            </div>
+            <div class="anim-metric">
+              <span class="anim-metric-label">Experts</span>
+              <span class="anim-metric-val" data-metric="experts">256 / layer</span>
+            </div>
+            <div class="anim-metric">
+              <span class="anim-metric-label">Precision</span>
+              <span class="anim-metric-val" data-metric="bpw">16.0 bpw</span>
+            </div>
+            <div class="anim-metric">
+              <span class="anim-metric-label">Footprint</span>
+              <span class="anim-metric-val" data-metric="size">70.0 GB</span>
+            </div>
+          </div>
+
+          <div class="anim-canvas-wrap">
+            <canvas id="pipeline-canvas"></canvas>
+          </div>
+
+          <p class="anim-caption" data-anim-caption>
+            Tokens activate top-k experts per forward pass. Most of the 256 experts stay cold while holding 70 GB in memory.
+          </p>
+        </div>
+      </section>
+      <!-- ANIMATION_SLOT_END -->
+
       <section class="editorial-section" aria-labelledby="systems-heading">
         <div class="section-head">
           <h2 id="systems-heading">Selected Live Systems &amp; Open Source</h2>
@@ -149,18 +201,28 @@
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
             <h3 class="card-title">AI Infrastructure &amp; MLOps Lab</h3>
-            <p class="card-desc">Reproducible CUDA kernels, vLLM/SGLang serving, K8s GPU scheduling, MLflow 3, and Ray Train labs.</p>
-            <p class="card-metric">60/60 Ray Train fault-tolerance tests</p>
+            <p class="card-desc">Reproducible CUDA kernels, H100 KL-QAT &amp; MoE pruning pipelines, vLLM/SGLang serving, K8s GPU scheduling, and Ray Train.</p>
+            <p class="card-metric">60/60 Ray Train tests · Scaleway H100 IaC</p>
           </a>
 
-          <a class="card system-card" href="https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF" target="_blank" rel="noopener noreferrer">
+          <a class="card system-card" href="https://huggingface.co/Theunixroot/Qwen4-9B-A3B" target="_blank" rel="noopener noreferrer">
             <div class="card-top">
               <span class="kicker kicker-hf"><span class="kicker-dot" aria-hidden="true"></span>Hugging Face</span>
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
-            <h3 class="card-title">Qwen3.5-4B-Exp007-GTX1050-GGUF</h3>
-            <p class="card-desc">Mixed-precision 2-bit quantization + MTP speculative decoding running inside 2 GB VRAM (Pascal <code>sm_61</code>).</p>
-            <p class="card-metric">1448 MiB VRAM · 21.85 tok/s · PPL 15.79</p>
+            <h3 class="card-title">Qwen4-9B-A3B — MoE Surgery &amp; Healing</h3>
+            <p class="card-desc">HTTP-Range weight surgery pruning <code>Qwen4-35B-A3B</code> (256 → 48 experts/layer) followed by H100 Level-1 healing.</p>
+            <p class="card-metric">5.23 GiB Q4_K_M · 10/12 pass · 0 loops</p>
+          </a>
+
+          <a class="card system-card" href="https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0" target="_blank" rel="noopener noreferrer">
+            <div class="card-top">
+              <span class="kicker kicker-hf"><span class="kicker-dot" aria-hidden="true"></span>Hugging Face</span>
+              <span class="ext-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 class="card-title">KL-QAT Sub-2-Bit Models (2 GB VRAM)</h3>
+            <p class="card-desc">H100 <code>AdamW8bit</code> KL-QAT <code>PQ2_0</code> &amp; mixed-precision GGUFs for <code>Qwen3.5-4B</code> and <code>Gemma 4 E2B</code> on Pascal <code>sm_61</code>.</p>
+            <p class="card-metric">1093 MiB · 27.85 tok/s · PPL 16.53</p>
           </a>
 
           <a class="card system-card" href="https://github.com/TheUnixRoot/llama.cpp" target="_blank" rel="noopener noreferrer">
@@ -181,16 +243,6 @@
             <h3 class="card-title">LogFit Parallel Scheduler</h3>
             <p class="card-desc">Dynamic heterogeneous compute-graph and pipeline runtime scheduler across CPU and GPU/accelerator backends.</p>
             <p class="card-metric">C++17 · Intel oneTBB · SYCL · OpenCL</p>
-          </a>
-
-          <a class="card system-card" href="https://github.com/TheUnixRoot/chefbot" target="_blank" rel="noopener noreferrer">
-            <div class="card-top">
-              <span class="kicker kicker-oss"><span class="kicker-dot" aria-hidden="true"></span>Open Source</span>
-              <span class="ext-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h3 class="card-title">ChefBot — Local RAG Pipeline</h3>
-            <p class="card-desc">Self-hosted RAG pipeline combining local LLM inference, vector retrieval, and structured output validation.</p>
-            <p class="card-metric">Ollama · ChromaDB · Schema validation</p>
           </a>
         </div>
       </section>
@@ -227,5 +279,6 @@
       });
     })();
   </script>
+  <script src="assets/anim.js?v=54ae5baa" defer></script>
 </body>
 </html>

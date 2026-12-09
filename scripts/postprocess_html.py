@@ -22,6 +22,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 HTML_DIR = ROOT / "html"
 STYLE_PATH = ROOT / "assets" / "style.css"
+ANIM_PATH = ROOT / "assets" / "anim.js"
 
 FAVICON_HREF = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
@@ -301,6 +302,13 @@ def update_index_cache_buster(style_ver: str) -> None:
         f'href="assets/style.css?v={style_ver}"',
         content,
     )
+    if ANIM_PATH.exists():
+        anim_ver = hashlib.sha256(ANIM_PATH.read_bytes()).hexdigest()[:8]
+        updated = re.sub(
+            r'src="assets/anim\.js(?:\?v=[a-f0-9]+)?"',
+            f'src="assets/anim.js?v={anim_ver}"',
+            updated,
+        )
     if updated != content:
         index_path.write_text(updated, encoding="utf-8")
         print(f"Updated cache-buster in index.html (?v={style_ver})")

@@ -211,25 +211,39 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
 #project(
   "AI-infra-study — GPU Systems, CUDA Kernels & MLOps Lab",
   "Public Repo & Live Portal",
-  "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · MLflow 3 · Ray Train",
+  "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · H100 KL-QAT · Ray Train",
   url: "https://theunixroot.github.io/AI-infra-study/",
   url-label: "theunixroot.github.io/AI-infra-study",
   (
     [Reproducible AI infrastructure lab bridging low-level GPU kernel engineering (`sm_61` tiled GEMM, online softmax, sub-2-bit quantized dot-product kernels, `nsys` profiling) with production LLM serving (`vLLM`, `SGLang`, KV-cache capacity modeling).],
-    [Implements a self-service ML platform prototype (`FastAPI` + SDK, elastic distributed training, Ray Train fault-tolerance recovery) and Kubernetes GPU scheduling topologies (`KWOK`, `Kueue`, `DCGM`, `ArgoCD`).],
-    [Includes an autonomous Worker-Auditor experimentation harness for hardware-in-the-loop quantization and kernel optimization.],
+    [Automates ephemeral cloud GPU runs on Scaleway `H100` via Terraform workspaces, `AdamW8bit` KL-QAT training, `64 MiB` multipart object-storage staging, and SHA-256-verified Hugging Face publication.],
+    [Implements a self-service ML platform prototype (`FastAPI` + SDK, Ray Train fault-tolerance recovery), Kubernetes GPU scheduling (`KWOK`, `Kueue`, `DCGM`, `ArgoCD`), and an autonomous Worker-Auditor experimentation harness.],
   ),
 )
 
 #project(
-  "Qwen3.5-4B-Exp007-GTX1050-GGUF",
+  "Qwen4-9B-A3B — MoE Weight Surgery & H100 Healing",
   "Public Artifact on Hugging Face",
-  "llama.cpp · Mixed-Precision Quantization · Speculative Decoding (MTP) · 2 GB VRAM",
-  url: "https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF",
-  url-label: "huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF",
+  "HTTP Range Tensor Streaming · MoE Expert Pruning (256→48) · H100 LoRA/PLE Healing · Q4_K_M",
+  url: "https://huggingface.co/Theunixroot/Qwen4-9B-A3B",
+  url-label: "huggingface.co/Theunixroot/Qwen4-9B-A3B",
   (
-    [Quantized a 4B-parameter LLM down to 1448 MiB using imatrix mixed-precision 2-bit quantization and Multi-Token Prediction (MTP) speculative decoding to sustain `21.85 tok/s` inside a 2 GB GTX 1050 (`sm_61`).],
-    [Validated perplexity (`15.79`) and KL-divergence (`0.438`) trade-offs via automated hardware-in-the-loop evaluation.],
+    [Compressed `Qwen4-35B-A3B` (`113.6 GB`) into a standalone `9.00B` model (`17.99 GB` BF16, `5.232 GiB` `Q4_K_M`) via bit-exact HTTP Range tensor slicing (`256 -> 48` routed experts/layer) and PLE n-gram table compaction without downloading the full checkpoint.],
+    [Followed up negative zero-training baselines (`v1`/`v2`) with Level-1 healing on `1× H100 PCIe` (`712M` trainable parameters, `13.1M` tokens, `~4.6 EUR`), passing the coherence gate (`COHERENT: true`, PPL `10.30 = 1.49x` teacher, `10/12` battery prompts, `0` loops, `0.44x` OOD PPL gain over `v2`).],
+    [Extended the pruning + healing pipeline (`b3.8`) to `Gemma 4 26B-A4B` (`128 -> 37` and `24` experts/layer) with offline `llama.cpp` parity (`0.9999995` cosine similarity).],
+  ),
+)
+
+#project(
+  "KL-QAT & Mixed-Precision Sub-2-Bit GGUF Models (2 GB VRAM)",
+  "Public Artifacts on Hugging Face",
+  "KL-QAT (AdamW8bit · H100) · PQ2_0 · Speculative Decoding (MTP) · Pascal sm_61",
+  url: "https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0",
+  url-label: "huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0",
+  (
+    [*Qwen3.5-4B-KLQAT-PQ2_0*: 400-step KL-QAT on H100 cutting KLD `1.436 -> 0.8068` and PPL `32.73 -> 16.53` vs untrained PTQ (`1093.4 MiB` GGUF, `27.85 tok/s` `tg128`, `256.11 tok/s` `pp512` on GTX 1050).],
+    [*Gemma-4-E2B-KLQAT-PQ2_0* (#link("https://huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0")[huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0]): 300-step KL-QAT lowering KLD `1.106 -> 0.8066` (`2681.5 MiB` GGUF, `31.32 tok/s` `tg128`, `1499 MiB` delta VRAM).],
+    [*Qwen3.5-4B-Exp007-GTX1050-GGUF* (#link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF]): imatrix mixed-precision 2-bit + MTP speculative decoding (`1448 MiB`, `21.85 tok/s`, PPL `15.79`).],
   ),
 )
 
