@@ -20,72 +20,74 @@
   var STAGES = [
     {
       id: 0,
-      code: "01",
-      short: "Large MoE",
-      title: "01 · Large MoE Model (256 experts/layer)",
-      caption: "Tokens activate top-k experts per forward pass. Most of the 256 experts stay cold while holding 70 GB in memory.",
+      title: "01 · Large MoE Model (40 layers · 256 experts)",
+      caption: "Each generated token traverses all 40 layers. At every layer, the router picks top-8 of 256 experts while 70 GB sits in memory.",
       params: 35.0,
       experts: 256,
       bpw: 16.0,
       sizeGb: 70.0,
-      durationMs: 4200
+      tokenIntervalMs: 1150,
+      durationMs: 4800
     },
     {
       id: 1,
-      short: "Prune 256→48",
       title: "02 · Pruned Small MoE (Streaming Weight Surgery)",
-      caption: "Router hit counts identify the 48 essential experts. Unused experts are sliced off and kept experts reorder into a dense 8×6 grid.",
+      caption: "Unused experts are sliced away across all layers. The 48 highest-hit experts reorder and compact into a dense 8×6 grid.",
       params: 9.0,
       experts: 48,
       bpw: 16.0,
       sizeGb: 18.0,
-      durationMs: 4400
+      tokenIntervalMs: 900,
+      durationMs: 4800
     },
     {
       id: 2,
-      short: "Healing",
-      title: "03 · Healing Training (Router + LoRA / PLE)",
-      caption: "A short healing pass aligns the pruned 48-expert weights and router gates, restoring coherence without expanding model size.",
+      title: "03 · Healing Training (LoRA + Router + PLE)",
+      caption: "A brief H100 healing pass sweeps layer-by-layer to realign router gates and pruned experts, restoring coherent next-token predictions.",
       params: 9.0,
       experts: 48,
       bpw: 16.0,
       sizeGb: 18.0,
-      durationMs: 3800
+      tokenIntervalMs: 850,
+      durationMs: 4300
     },
     {
       id: 3,
-      short: "1.7 bpw",
       title: "04 · Ternary Quantization (~1.7 bits/weight)",
-      caption: "16-bit floating weights collapse into ternary sub-2-bit representations (~1.7 bpw), shrinking footprint by ~9×.",
+      caption: "A quantization pass compresses 16-bit floats into ternary {-1, 0, +1} states across all 40 layers, cutting memory down to ~1.9 GB.",
       params: 9.0,
       experts: 48,
       bpw: 1.7,
       sizeGb: 1.9,
-      durationMs: 4400
+      tokenIntervalMs: 780,
+      durationMs: 4800
     },
     {
       id: 4,
-      short: "QAT",
-      title: "05 · Quantization-Aware Training (KL-QAT)",
-      caption: "Teacher logits distill probability alignment into the 1.7 bpw weights, recovering generation quality inside the same tiny footprint.",
+      title: "05 · Quantization Training (KL-QAT Distillation)",
+      caption: "Teacher logits guide the 1.7 bpw quantized layers so every token distribution matches the unquantized model without extra VRAM.",
       params: 9.0,
       experts: 48,
       bpw: 1.7,
       sizeGb: 1.9,
-      durationMs: 3800
+      tokenIntervalMs: 700,
+      durationMs: 4300
     },
     {
       id: 5,
-      short: "Target",
-      title: "06 · Target Achieved (< 2 GB Edge VRAM)",
-      caption: "Pipeline complete: a 35B-class MoE compressed to ~1.9 GB at 1.7 bits/weight, running coherently within a 2 GB VRAM budget.",
+      title: "06 · Target Achieved (Edge Token Generation < 2 GB)",
+      caption: "Autoregressive generation runs smoothly token-by-token inside a 2 GB edge GPU: 35B MoE compressed to 1.9 GB at 1.7 bits/weight.",
       params: 9.0,
       experts: 48,
       bpw: 1.7,
       sizeGb: 1.9,
-      durationMs: 4200
+      tokenIntervalMs: 520,
+      durationMs: 4800
     }
   ];
+
+  var GENERATED_WORDS = ["Sparse", "MoE", "runs", "coherent", "at", "1.7bpw", "in", "1.9GB", "VRAM."];
+  var LAYER_LABELS = ["L1", "L10", "L20", "L30", "L40"];
 
   // Deterministic selection of 48 high-hit experts out of 256 (16x16)
   var KEPT_SET = {};
@@ -95,12 +97,10 @@
     for (var i = 0; i < 256; i++) {
       var r = Math.floor(i / 16);
       var c = i % 16;
-      // Pseudo-realistic concentrated router hit distribution (power-law clusters)
       var h = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
       var frac = h - Math.floor(h);
       var centerBias = 1.0 - (Math.abs(r - 7.5) + Math.abs(c - 7.5)) / 22.0;
-      var score = frac * 0.72 + centerBias * 0.28;
-      scored.push({ idx: i, score: score });
+      scored.push({ idx: i, score: frac * 0.72 + centerBias * 0.28 });
     }
     scored.sort(function (a, b) { return b.score - a.score; });
     for (var k = 0; k < 48; k++) {
@@ -110,7 +110,6 @@
     }
   })();
 
-  // Precompute deterministic ternary states (-1, 0, +1) for weight cells
   var TERNARY_STATES = [];
   for (var t = 0; t < 48; t++) {
     var v = Math.sin(t * 7.31 + 1.9);
@@ -123,16 +122,18 @@
     stageElapsed: 0,
     globalTime: 0,
     lastFrame: null,
-    // Animated smoothed display values
     dispParams: STAGES[0].params,
     dispExperts: STAGES[0].experts,
     dispBpw: STAGES[0].bpw,
     dispSize: STAGES[0].sizeGb,
-    morphCompact: 0,   // 0 = 256 grid, 1 = 48 compacted grid
-    quantProgress: 0,  // 0 = BF16, 1 = 1.7 bpw ternary
-    vramFill: 1.0,     // visual gauge
-    tokens: [],
-    tokenSpawnAcc: 0
+    morphCompact: 0,
+    quantProgress: 0,
+    // Autoregressive token state
+    tokenTimer: 0,
+    emittedCount: 2,
+    activePulses: [], // { phase: 0..1, routes: [8 expert indices], wordIdx }
+    flashLmHead: 0,
+    expertHeat: new Float32Array(256)
   };
 
   var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,38 +157,44 @@
     var isDark = document.documentElement.getAttribute("data-theme") === "dark";
     if (isDark) {
       return {
-        bg: "#111827",
-        surface: "#1a2335",
-        border: "#2c3a52",
-        borderStrong: "#405375",
-        ink: "#f1efe9",
-        inkMuted: "#9aa7bc",
+        isDark: true,
+        bg: "#0e1525",
+        bgRadial: "rgba(96, 165, 250, 0.08)",
+        surface: "#172135",
+        surfaceElevated: "#1e2c46",
+        border: "#2a3a56",
+        borderStrong: "#43597e",
+        ink: "#f3f1eb",
+        inkMuted: "#98a8c2",
         accent: "#6ea8fe",
-        accentSoft: "rgba(110, 168, 254, 0.2)",
+        accentGlow: "rgba(110, 168, 254, 0.32)",
         amber: "#f5b855",
-        amberSoft: "rgba(245, 184, 85, 0.22)",
+        amberGlow: "rgba(245, 184, 85, 0.34)",
         green: "#56d69a",
-        greenSoft: "rgba(86, 214, 154, 0.18)",
-        cellCold: "#1e293b",
+        greenGlow: "rgba(86, 214, 154, 0.30)",
+        cellCold: "#1a2438",
         cellWarm: "#2c4c8a",
         cellHot: "#6ea8fe"
       };
     }
     return {
-      bg: "#f9f7f2",
-      surface: "#f1ede4",
-      border: "#ddd7ca",
-      borderStrong: "#b9b1a0",
-      ink: "#1b2232",
-      inkMuted: "#5e6576",
+      isDark: false,
+      bg: "#f8f6f0",
+      bgRadial: "rgba(30, 66, 159, 0.06)",
+      surface: "#efeae0",
+      surfaceElevated: "#e6e0d3",
+      border: "#dad3c4",
+      borderStrong: "#b0a795",
+      ink: "#172033",
+      inkMuted: "#596173",
       accent: "#1e429f",
-      accentSoft: "rgba(30, 66, 159, 0.14)",
+      accentGlow: "rgba(30, 66, 159, 0.24)",
       amber: "#b45309",
-      amberSoft: "rgba(180, 83, 9, 0.16)",
+      amberGlow: "rgba(180, 83, 9, 0.26)",
       green: "#0f766e",
-      greenSoft: "rgba(15, 118, 110, 0.14)",
-      cellCold: "#e5e0d5",
-      cellWarm: "#9cb2dc",
+      greenGlow: "rgba(15, 118, 110, 0.24)",
+      cellCold: "#e3ddd0",
+      cellWarm: "#9bb1dc",
       cellHot: "#1e429f"
     };
   }
@@ -211,11 +218,9 @@
     for (var i = 0; i < stepBtns.length; i++) {
       var btn = stepBtns[i];
       var idx = parseInt(btn.getAttribute("data-anim-step"), 10);
-      var isActive = idx === state.stageIdx;
-      var isDone = idx < state.stageIdx;
-      btn.classList.toggle("is-active", isActive);
-      btn.classList.toggle("is-done", isDone);
-      btn.setAttribute("aria-current", isActive ? "step" : "false");
+      btn.classList.toggle("is-active", idx === state.stageIdx);
+      btn.classList.toggle("is-done", idx < state.stageIdx);
+      btn.setAttribute("aria-current", idx === state.stageIdx ? "step" : "false");
     }
   }
 
@@ -226,19 +231,31 @@
     if (metricSizeEl) metricSizeEl.textContent = state.dispSize.toFixed(1) + " GB";
   }
 
-  function spawnToken() {
-    // Pick 1 of 48 kept experts as primary destination (or any expert in stage 0)
-    var targetExpert;
-    if (state.stageIdx === 0 && Math.random() < 0.22) {
-      targetExpert = Math.floor(Math.random() * 256);
-    } else {
-      targetExpert = KEPT_LIST[Math.floor(Math.random() * KEPT_LIST.length)];
+  function pickTop8Routes() {
+    var chosen = [];
+    var used = {};
+    while (chosen.length < 8) {
+      var candidate;
+      if (state.stageIdx === 0 && Math.random() < 0.16) {
+        candidate = Math.floor(Math.random() * 256);
+      } else {
+        candidate = KEPT_LIST[Math.floor(Math.random() * KEPT_LIST.length)];
+      }
+      if (!used[candidate]) {
+        used[candidate] = true;
+        chosen.push(candidate);
+      }
     }
-    state.tokens.push({
-      xOffset: (Math.random() - 0.5) * 0.55,
+    return chosen;
+  }
+
+  function spawnTokenPulse() {
+    var routes = pickTop8Routes();
+    state.activePulses.push({
       progress: 0,
-      speed: 0.55 + Math.random() * 0.25,
-      targetIdx: targetExpert
+      speed: state.stageIdx === 5 ? 0.72 : (state.stageIdx >= 1 ? 0.56 : 0.44),
+      routes: routes,
+      emitted: false
     });
   }
 
@@ -252,6 +269,10 @@
     state.dispSize = st.sizeGb;
     state.morphCompact = idx >= 1 ? 1 : 0;
     state.quantProgress = idx >= 3 ? 1 : 0;
+    if (state.activePulses.length === 0) {
+      spawnTokenPulse();
+      state.activePulses[0].progress = 0.52;
+    }
     syncControls();
     updateMetricsText();
     draw();
@@ -276,7 +297,7 @@
     var rect = canvas.getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(300, Math.round(rect.width));
-    var h = Math.round(w < 430 ? 410 : 430);
+    var h = w < 440 ? 500 : 510;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -295,6 +316,21 @@
     ctx.closePath();
   }
 
+  function drawGlowCircle(x, y, r, color, glowColor) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
+    g.addColorStop(0, glowColor);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
   function draw() {
     resizeCanvas();
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -305,76 +341,151 @@
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle vertical studio backdrop
+    // Cinematic backdrop with subtle centered spotlight
     ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, W, H);
 
-    var padX = W < 420 ? 16 : 28;
+    var spot = ctx.createRadialGradient(W / 2, 235, 10, W / 2, 235, Math.max(W, H) * 0.55);
+    spot.addColorStop(0, palette.bgRadial);
+    spot.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, W, H);
+
+    var padX = W < 420 ? 14 : 26;
     var innerW = W - padX * 2;
     var centerX = W / 2;
 
-    // Zone coordinates (strict top-to-bottom vertical flow)
-    var routerY = 56;
-    var matrixTop = 94;
-    var matrixH = 198;
-    var quantY = 316;
-    var vramY = 368;
-
-    // 1. TOP ZONE: Token Input Stream -> MoE Router Node
-    ctx.font = '600 10px "IBM Plex Mono", monospace';
-    ctx.fillStyle = palette.inkMuted;
-    ctx.textAlign = "center";
-    ctx.fillText("INCOMING TOKEN STREAM → TOP-K ROUTER", centerX, 20);
-
-    var routerW = Math.min(220, innerW * 0.72);
-    var routerH = 26;
-    drawRoundedRect(centerX - routerW / 2, routerY - routerH / 2, routerW, routerH, 5);
-    ctx.fillStyle = palette.surface;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = state.stageIdx === 2 ? palette.green : palette.borderStrong;
-    ctx.stroke();
-
-    ctx.font = '600 10.5px "IBM Plex Mono", monospace';
-    ctx.fillStyle = palette.ink;
-    var routerLabel = state.stageIdx === 0
-      ? "ROUTER · TOP-8 / 256 EXPERTS"
-      : (state.stageIdx === 2
-        ? "HEALING · LORA + ROUTER ALIGN"
-        : (state.stageIdx === 4 ? "KL-QAT · LOGIT DISTILLATION" : "ROUTER · TOP-8 / 48 EXPERTS"));
-    ctx.fillText(routerLabel, centerX, routerY + 3.5);
-
-    // 2. MIDDLE ZONE: Rigorous Expert Matrix (16x16 morphing -> 8x6)
     var morph = easeInOutCubic(state.morphCompact);
     var quant = easeInOutCubic(state.quantProgress);
 
-    var bigSize = Math.min(innerW * 0.88, 250);
-    var smallW = Math.min(innerW * 0.72, 224);
-    var smallH = 154;
+    // Vertical layout anchors
+    var promptY = 22;
+    var layersY = 58;
+    var routerY = 128;
+    var matrixTop = 152;
+    var matrixH = 166;
+    var lmHeadY = 344;
+    var outputY = 382;
+    var quantY = 420;
+    var vramY = 468;
 
-    var grid16X = centerX - bigSize / 2;
-    var grid16Y = matrixTop + (matrixH - bigSize * 0.76) / 2;
-    var cell16W = bigSize / 16;
-    var cell16H = (bigSize * 0.76) / 16;
+    // ---------------------------------------------------------
+    // 1. AUTOREGRESSIVE PROMPT + TOKEN STREAM TOP BAR
+    // ---------------------------------------------------------
+    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = palette.inkMuted;
+    ctx.fillText('AUTOREGRESSIVE LOOP · INPUT CONTEXT + GENERATED TOKENS', centerX, promptY);
+
+    // ---------------------------------------------------------
+    // 2. TRANSFORMER LAYER STACK (L1 -> L10 -> L20 -> L30 -> L40)
+    // ---------------------------------------------------------
+    var layerCount = LAYER_LABELS.length;
+    var layerGap = W < 420 ? 6 : 10;
+    var totalLayerW = Math.min(innerW, 430);
+    var layerStartX = centerX - totalLayerW / 2;
+    var layerBoxW = (totalLayerW - layerGap * (layerCount - 1)) / layerCount;
+    var layerBoxH = 26;
+
+    // Determine which layer is currently lit by the leading token pulse
+    var activeLayerIdx = -1;
+    for (var p = 0; p < state.activePulses.length; p++) {
+      var pr = state.activePulses[p].progress;
+      if (pr < 0.28) {
+        activeLayerIdx = Math.min(layerCount - 1, Math.floor((pr / 0.28) * layerCount));
+      } else if (pr < 0.78) {
+        activeLayerIdx = 2; // L20 zoomed into Active Layer below
+      }
+    }
+
+    // Subtle connector line behind layers
+    ctx.beginPath();
+    ctx.moveTo(layerStartX + layerBoxW / 2, layersY + layerBoxH / 2);
+    ctx.lineTo(layerStartX + totalLayerW - layerBoxW / 2, layersY + layerBoxH / 2);
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+
+    for (var li = 0; li < layerCount; li++) {
+      var lx = layerStartX + li * (layerBoxW + layerGap);
+      var isZoomed = li === 2; // L20 expanded below
+      var isLit = li === activeLayerIdx;
+
+      drawRoundedRect(lx, layersY, layerBoxW, layerBoxH, 5);
+      ctx.fillStyle = isLit ? palette.accent : (isZoomed ? palette.surfaceElevated : palette.surface);
+      ctx.fill();
+      ctx.lineWidth = isZoomed ? 1.4 : 1;
+      ctx.strokeStyle = isLit ? palette.accent : (isZoomed ? palette.accent : palette.borderStrong);
+      ctx.stroke();
+
+      ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+      ctx.fillStyle = isLit ? (palette.isDark ? "#0e1525" : "#ffffff") : palette.ink;
+      ctx.textAlign = "center";
+      ctx.fillText(LAYER_LABELS[li], lx + layerBoxW / 2, layersY + 16.5);
+    }
+
+    // Zoom funnel lines from L20 down to Expanded Active Layer
+    var l20CenterX = layerStartX + 2 * (layerBoxW + layerGap) + layerBoxW / 2;
+    ctx.beginPath();
+    ctx.moveTo(l20CenterX - layerBoxW * 0.35, layersY + layerBoxH);
+    ctx.lineTo(centerX - 96, routerY - 14);
+    ctx.moveTo(l20CenterX + layerBoxW * 0.35, layersY + layerBoxH);
+    ctx.lineTo(centerX + 96, routerY - 14);
+    ctx.strokeStyle = palette.border;
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ---------------------------------------------------------
+    // 3. EXPANDED ACTIVE LAYER: ROUTER + EXPERT MATRIX (16x16 -> 8x6)
+    // ---------------------------------------------------------
+    var routerW = Math.min(238, innerW * 0.78);
+    var routerH = 24;
+    drawRoundedRect(centerX - routerW / 2, routerY - routerH / 2, routerW, routerH, 5);
+    ctx.fillStyle = palette.surfaceElevated;
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = state.stageIdx === 2 ? palette.green : palette.borderStrong;
+    ctx.stroke();
+
+    ctx.font = '600 9.8px "IBM Plex Mono", monospace';
+    ctx.fillStyle = palette.ink;
+    ctx.textAlign = "center";
+    var routerLabel = state.stageIdx === 0
+      ? "LAYER ROUTER · TOP-8 / 256 EXPERTS"
+      : (state.stageIdx === 2
+        ? "HEALING · ROUTER + LORA ALIGN"
+        : (state.stageIdx === 4 ? "KL-QAT · LOGIT ALIGNMENT" : "LAYER ROUTER · TOP-8 / 48 EXPERTS"));
+    ctx.fillText(routerLabel, centerX, routerY + 3.5);
+
+    var bigW = Math.min(innerW * 0.84, 240);
+    var bigH = 152;
+    var smallW = Math.min(innerW * 0.74, 220);
+    var smallH = 142;
+
+    var grid16X = centerX - bigW / 2;
+    var grid16Y = matrixTop + (matrixH - bigH) / 2;
+    var cell16W = bigW / 16;
+    var cell16H = bigH / 16;
 
     var grid8X = centerX - smallW / 2;
     var grid8Y = matrixTop + (matrixH - smallH) / 2;
     var cell8W = smallW / 8;
     var cell8H = smallH / 6;
 
-    // Matrix container frame
     var frameX = lerp(grid16X, grid8X, morph) - 8;
     var frameY = lerp(grid16Y, grid8Y, morph) - 8;
-    var frameW = lerp(bigSize, smallW, morph) + 16;
-    var frameH = lerp(bigSize * 0.76, smallH, morph) + 16;
+    var frameW = lerp(bigW, smallW, morph) + 16;
+    var frameH = lerp(bigH, smallH, morph) + 16;
+
     drawRoundedRect(frameX, frameY, frameW, frameH, 7);
     ctx.fillStyle = palette.surface;
     ctx.fill();
-    ctx.strokeStyle = state.stageIdx === 5 ? palette.green : palette.border;
+    ctx.strokeStyle = state.stageIdx === 5 ? palette.green : palette.borderStrong;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Helper to get current screen center of expert i
     function getExpertRect(i) {
       var r16 = Math.floor(i / 16);
       var c16 = i % 16;
@@ -400,39 +511,7 @@
       };
     }
 
-    // Draw animated tokens and routing beams first (behind cells or crisp above)
-    for (var ti = 0; ti < state.tokens.length; ti++) {
-      var tok = state.tokens[ti];
-      var dest = getExpertRect(tok.targetIdx);
-      var tx, ty;
-      if (tok.progress < 0.35) {
-        var p1 = tok.progress / 0.35;
-        tx = lerp(centerX + tok.xOffset * 120, centerX, easeInOutCubic(p1));
-        ty = lerp(26, routerY - 2, p1);
-      } else {
-        var p2 = (tok.progress - 0.35) / 0.65;
-        var e2 = easeInOutCubic(p2);
-        var cx = dest.x + dest.w / 2;
-        var cy = dest.y + dest.h / 2;
-        tx = lerp(centerX, cx, e2);
-        ty = lerp(routerY + routerH / 2, cy, e2);
-
-        // Subtle routing beam
-        ctx.beginPath();
-        ctx.moveTo(centerX, routerY + routerH / 2);
-        ctx.lineTo(cx, cy);
-        ctx.strokeStyle = state.stageIdx === 2 ? palette.greenSoft : palette.accentSoft;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.arc(tx, ty, 3, 0, Math.PI * 2);
-      ctx.fillStyle = state.stageIdx === 2 ? palette.green : palette.amber;
-      ctx.fill();
-    }
-
-    // Draw cold cells first (fading out during morph)
+    // Cold experts fade during pruning
     var coldAlpha = clamp01(1 - morph * 1.45);
     if (coldAlpha > 0.02) {
       ctx.save();
@@ -441,106 +520,254 @@
         if (KEPT_SET[ci] !== undefined) continue;
         var cr = getExpertRect(ci);
         var shrink = 1 - morph * 0.6;
-        var cw = (cr.w - 2) * shrink;
-        var ch = (cr.h - 2) * shrink;
-        drawRoundedRect(
-          cr.x + (cr.w - cw) / 2,
-          cr.y + (cr.h - ch) / 2,
-          cw,
-          ch,
-          2
-        );
+        var cw = (cr.w - 1.6) * shrink;
+        var ch = (cr.h - 1.6) * shrink;
+        drawRoundedRect(cr.x + (cr.w - cw) / 2, cr.y + (cr.h - ch) / 2, cw, ch, 1.5);
         ctx.fillStyle = palette.cellCold;
         ctx.fill();
       }
       ctx.restore();
     }
 
-    // Draw the 48 kept experts
+    // Draw 48 kept experts
     var healPulse = state.stageIdx === 2 ? (0.5 + 0.5 * Math.sin(state.globalTime * 4.5)) : 0;
     var qatPulse = state.stageIdx === 4 ? (0.5 + 0.5 * Math.sin(state.globalTime * 5.0)) : 0;
 
     for (var ki = 0; ki < KEPT_LIST.length; ki++) {
       var expertIdx = KEPT_LIST[ki];
       var rect = getExpertRect(expertIdx);
-      var pad = morph < 0.5 ? 1.2 : 2.2;
+      var pad = morph < 0.5 ? 1.0 : 2.0;
       var bx = rect.x + pad;
       var by = rect.y + pad;
       var bw = rect.w - pad * 2;
       var bh = rect.h - pad * 2;
 
-      // Quantization wave sweeps across cells 0..47
+      var heat = state.expertHeat[expertIdx] || 0;
       var cellQuant = clamp01(quant * 1.35 - (ki / 48) * 0.35);
 
       drawRoundedRect(bx, by, bw, bh, morph < 0.5 ? 2 : 3.5);
 
       if (state.stageIdx === 2) {
         ctx.fillStyle = ki % 3 === 0 ? palette.green : palette.cellHot;
-        ctx.globalAlpha = 0.72 + 0.28 * Math.sin(state.globalTime * 4 + ki * 0.35);
+        ctx.globalAlpha = 0.68 + 0.32 * Math.sin(state.globalTime * 4.5 + ki * 0.35);
       } else if (cellQuant > 0.5) {
-        // Ternary quantized discrete look
         var tVal = TERNARY_STATES[ki];
         ctx.fillStyle = tVal === 1 ? palette.accent : (tVal === -1 ? palette.amber : palette.cellWarm);
-        ctx.globalAlpha = state.stageIdx === 4 ? (0.75 + 0.25 * qatPulse) : 0.92;
+        ctx.globalAlpha = state.stageIdx === 4 ? (0.72 + 0.28 * qatPulse) : (0.82 + heat * 0.18);
       } else {
         ctx.fillStyle = ki < 16 ? palette.cellHot : palette.cellWarm;
-        ctx.globalAlpha = 0.9;
+        ctx.globalAlpha = 0.76 + heat * 0.24;
       }
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      // Healing / QAT shimmer border
-      if (healPulse > 0.1 || qatPulse > 0.1 || state.stageIdx === 5) {
+      if (heat > 0.15) {
+        ctx.strokeStyle = palette.amber;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else if (healPulse > 0.1 || qatPulse > 0.1 || state.stageIdx === 5) {
         ctx.strokeStyle = state.stageIdx === 5 ? palette.green : (state.stageIdx === 2 ? palette.green : palette.accent);
-        ctx.lineWidth = 0.8;
+        ctx.lineWidth = 0.7;
         ctx.stroke();
       }
 
-      // Show ternary symbol inside large compacted cells once quantized
-      if (morph > 0.85 && cellQuant > 0.65 && bw > 18) {
+      if (morph > 0.85 && cellQuant > 0.65 && bw > 17) {
         var sym = TERNARY_STATES[ki] === 1 ? "+1" : (TERNARY_STATES[ki] === -1 ? "-1" : "0");
-        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        ctx.font = '600 9px "IBM Plex Mono", monospace';
-        ctx.fillStyle = isDark ? "#0f172a" : "#f9f7f2";
-        if (isDark && TERNARY_STATES[ki] === 0) {
-          ctx.fillStyle = "#f1efe9";
-        }
+        ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+        ctx.fillStyle = palette.isDark
+          ? (TERNARY_STATES[ki] === 0 ? "#f3f1eb" : "#0e1525")
+          : "#f8f6f0";
         ctx.textAlign = "center";
         ctx.fillText(sym, bx + bw / 2, by + bh / 2 + 3);
       }
     }
 
-    // 3. PRECISION COMPRESSION STRIP (16-bit BF16 -> 1.7 bpw Ternary)
-    ctx.font = '600 10px "IBM Plex Mono", monospace';
+    // Cinematic scanner beam during Healing (stage 2), Quantization (stage 3), KL-QAT (stage 4)
+    if (state.stageIdx === 2 || state.stageIdx === 3 || state.stageIdx === 4) {
+      var sweep = (state.globalTime * 0.55) % 1;
+      var sweepY = frameY + sweep * frameH;
+      var beamGrad = ctx.createLinearGradient(frameX, sweepY - 14, frameX, sweepY + 14);
+      var beamClr = state.stageIdx === 2 ? palette.greenGlow : (state.stageIdx === 3 ? palette.amberGlow : palette.accentGlow);
+      beamGrad.addColorStop(0, "rgba(0,0,0,0)");
+      beamGrad.addColorStop(0.5, beamClr);
+      beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(frameX, sweepY - 14, frameW, 28);
+    }
+
+    // ---------------------------------------------------------
+    // 4. LM HEAD & TOKEN-BY-TOKEN ROUTING BEAMS
+    // ---------------------------------------------------------
+    var lmW = Math.min(200, innerW * 0.64);
+    var lmH = 22;
+    drawRoundedRect(centerX - lmW / 2, lmHeadY - lmH / 2, lmW, lmH, 5);
+    ctx.fillStyle = state.flashLmHead > 0.1 ? palette.accent : palette.surfaceElevated;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = state.flashLmHead > 0.1 ? palette.accent : palette.borderStrong;
+    ctx.stroke();
+
+    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = state.flashLmHead > 0.1 ? (palette.isDark ? "#0e1525" : "#ffffff") : palette.ink;
+    ctx.textAlign = "center";
+    ctx.fillText("LM HEAD · NEXT-TOKEN LOGITS", centerX, lmHeadY + 3.5);
+
+    // Autoregressive t+1 feedback arc on the right side (OUT -> Layer Stack input)
+    var loopRightX = Math.min(W - padX + 4, ribbonX + ribbonW + 12);
+    if (loopRightX > layerStartX + totalLayerW + 10) {
+      ctx.beginPath();
+      ctx.moveTo(ribbonX + ribbonW, outputY);
+      ctx.lineTo(loopRightX, outputY);
+      ctx.lineTo(loopRightX, layersY + layerBoxH / 2);
+      ctx.lineTo(layerStartX + totalLayerW + 4, layersY + layerBoxH / 2);
+      ctx.strokeStyle = state.flashLmHead > 0.2 ? palette.accent : palette.border;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = state.flashLmHead > 0.2 ? 1.4 : 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Arrowhead pointing into L1..L40
+      ctx.beginPath();
+      ctx.moveTo(layerStartX + totalLayerW + 10, layersY + layerBoxH / 2 - 3);
+      ctx.lineTo(layerStartX + totalLayerW + 3, layersY + layerBoxH / 2);
+      ctx.lineTo(layerStartX + totalLayerW + 10, layersY + layerBoxH / 2 + 3);
+      ctx.fillStyle = state.flashLmHead > 0.2 ? palette.accent : palette.borderStrong;
+      ctx.fill();
+    }
+
+    // Animate each active token pulse along: Layers (0..0.28) -> Top-8 Experts (0.28..0.72) -> LM Head (0.72..1.0)
+    for (var pi = 0; pi < state.activePulses.length; pi++) {
+      var pulse = state.activePulses[pi];
+      var prog = pulse.progress;
+
+      if (prog < 0.28) {
+        var lp = prog / 0.28;
+        var px = lerp(layerStartX + layerBoxW / 2, layerStartX + totalLayerW - layerBoxW / 2, lp);
+        var py = layersY - 6;
+        drawGlowCircle(px, py, 3.2, palette.amber, palette.amberGlow);
+      } else if (prog < 0.72) {
+        var rp = (prog - 0.28) / 0.44;
+        var er = easeInOutCubic(rp);
+        for (var rIdx = 0; rIdx < pulse.routes.length; rIdx++) {
+          var exIdx = pulse.routes[rIdx];
+          var dRect = getExpertRect(exIdx);
+          var destX = dRect.x + dRect.w / 2;
+          var destY = dRect.y + dRect.h / 2;
+          var ctrlX = lerp(centerX, destX, 0.35);
+          var ctrlY = routerY + routerH / 2 + 24;
+
+          ctx.beginPath();
+          ctx.moveTo(centerX, routerY + routerH / 2);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, destX, destY);
+          ctx.strokeStyle = state.stageIdx === 2 ? palette.greenGlow : palette.accentGlow;
+          ctx.lineWidth = rIdx < 3 ? 1.4 : 0.85;
+          ctx.stroke();
+
+          // Traveling particle on top-3 primary paths
+          if (rIdx < 3) {
+            var inv = 1 - er;
+            var bx = inv * inv * centerX + 2 * inv * er * ctrlX + er * er * destX;
+            var by = inv * inv * (routerY + routerH / 2) + 2 * inv * er * ctrlY + er * er * destY;
+            drawGlowCircle(bx, by, 2.6, state.stageIdx === 2 ? palette.green : palette.amber, palette.amberGlow);
+          }
+        }
+      } else {
+        var mp = (prog - 0.72) / 0.28;
+        var em = easeInOutCubic(mp);
+        for (var mIdx = 0; mIdx < 3; mIdx++) {
+          var sRect = getExpertRect(pulse.routes[mIdx]);
+          var sx = sRect.x + sRect.w / 2;
+          var sy = sRect.y + sRect.h / 2;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(centerX, lmHeadY - lmH / 2);
+          ctx.strokeStyle = palette.amberGlow;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          var mx = lerp(sx, centerX, em);
+          var my = lerp(sy, lmHeadY - lmH / 2, em);
+          drawGlowCircle(mx, my, 2.4, palette.amber, palette.amberGlow);
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. GENERATED OUTPUT TOKEN RIBBON (Token-by-Token Production)
+    // ---------------------------------------------------------
+    var ribbonW = Math.min(innerW, 460);
+    var ribbonX = centerX - ribbonW / 2;
+    drawRoundedRect(ribbonX, outputY - 12, ribbonW, 24, 5);
+    ctx.fillStyle = palette.surface;
+    ctx.fill();
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Show rolling window of generated tokens so it always fits mobile cleanly
+    var maxShown = W < 440 ? 4 : 6;
+    var startTok = Math.max(0, state.emittedCount - maxShown);
+    var tokensToShow = [];
+    for (var ti = startTok; ti < state.emittedCount; ti++) {
+      tokensToShow.push(GENERATED_WORDS[ti % GENERATED_WORDS.length]);
+    }
+
+    var cursorX = ribbonX + 10;
+    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = "left";
+    ctx.fillStyle = palette.inkMuted;
+    ctx.fillText("OUT:", cursorX, outputY + 3.5);
+    cursorX += 32;
+
+    for (var wIdx = 0; wIdx < tokensToShow.length; wIdx++) {
+      var word = tokensToShow[wIdx];
+      var isNewest = wIdx === tokensToShow.length - 1;
+      var tw = ctx.measureText(word).width + 10;
+      if (cursorX + tw > ribbonX + ribbonW - 10) break;
+
+      drawRoundedRect(cursorX, outputY - 8, tw, 16, 3);
+      ctx.fillStyle = isNewest ? palette.accent : palette.surfaceElevated;
+      ctx.fill();
+      ctx.strokeStyle = isNewest ? palette.accent : palette.borderStrong;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      ctx.fillStyle = isNewest ? (palette.isDark ? "#0e1525" : "#ffffff") : palette.ink;
+      ctx.fillText(word, cursorX + 5, outputY + 3.2);
+      cursorX += tw + 5;
+    }
+
+    // ---------------------------------------------------------
+    // 6. PRECISION BAR (16.0 -> 1.7 bpw) & VRAM FOOTPRINT vs 2 GB
+    // ---------------------------------------------------------
+    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = palette.inkMuted;
     ctx.textAlign = "left";
-    ctx.fillText("WEIGHT PRECISION", padX, quantY);
+    ctx.fillText("PRECISION", padX, quantY);
 
     ctx.textAlign = "right";
     ctx.fillStyle = quant > 0.5 ? palette.accent : palette.ink;
     ctx.fillText(quant > 0.5 ? "TERNARY · 1.7 BITS/WEIGHT" : "BF16 · 16.0 BITS/WEIGHT", padX + innerW, quantY);
 
-    var bitBarY = quantY + 9;
+    var bitBarY = quantY + 7;
     var bitCount = 16;
     var bitGap = 3;
     var bitW = (innerW - bitGap * (bitCount - 1)) / bitCount;
     var activeBits = Math.max(2, Math.round(lerp(16, 2, quant)));
     for (var bi = 0; bi < bitCount; bi++) {
       var active = bi < activeBits;
-      drawRoundedRect(padX + bi * (bitW + bitGap), bitBarY, bitW, 12, 2);
+      drawRoundedRect(padX + bi * (bitW + bitGap), bitBarY, bitW, 10, 2);
       ctx.fillStyle = active
         ? (quant > 0.5 ? (bi === 0 ? palette.accent : palette.amber) : palette.accent)
         : palette.cellCold;
-      ctx.globalAlpha = active ? 0.95 : 0.45;
+      ctx.globalAlpha = active ? 0.95 : 0.42;
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // 4. BOTTOM ZONE: VRAM FOOTPRINT BAR vs 2 GB EDGE TARGET
-    ctx.font = '600 10px "IBM Plex Mono", monospace';
+    ctx.font = '600 9.5px "IBM Plex Mono", monospace';
     ctx.fillStyle = palette.inkMuted;
     ctx.textAlign = "left";
-    ctx.fillText("MEMORY FOOTPRINT", padX, vramY);
+    ctx.fillText("VRAM FOOTPRINT", padX, vramY);
 
     ctx.textAlign = "right";
     var targetMet = state.dispSize <= 2.05;
@@ -551,8 +778,8 @@
       vramY
     );
 
-    var gaugeY = vramY + 10;
-    var gaugeH = 14;
+    var gaugeY = vramY + 8;
+    var gaugeH = 12;
     drawRoundedRect(padX, gaugeY, innerW, gaugeH, 4);
     ctx.fillStyle = palette.surface;
     ctx.fill();
@@ -560,14 +787,12 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Logarithmic visual scale so 70 GB -> 18 GB -> 1.9 GB is readable
     var normFill = clamp01(Math.log(1 + state.dispSize) / Math.log(1 + 70));
     var fillW = Math.max(8, innerW * normFill);
     drawRoundedRect(padX, gaugeY, fillW, gaugeH, 4);
     ctx.fillStyle = targetMet ? palette.green : (state.stageIdx === 2 ? palette.amber : palette.accent);
     ctx.fill();
 
-    // 2 GB Edge Threshold marker on gauge
     var edgeX = padX + innerW * (Math.log(1 + 2.0) / Math.log(1 + 70));
     ctx.beginPath();
     ctx.moveTo(edgeX, gaugeY - 3);
@@ -587,6 +812,13 @@
     if (state.playing) {
       state.globalTime += dt / 1000;
       state.stageElapsed += dt;
+      state.flashLmHead = Math.max(0, state.flashLmHead - dt * 0.003);
+
+      for (var h = 0; h < 256; h++) {
+        if (state.expertHeat[h] > 0) {
+          state.expertHeat[h] = Math.max(0, state.expertHeat[h] - dt * 0.0014);
+        }
+      }
 
       var cur = STAGES[state.stageIdx];
       if (state.stageElapsed >= cur.durationMs) {
@@ -596,7 +828,6 @@
         syncControls();
       }
 
-      // Smooth metric & visual state interpolation (settles within ~0.7s)
       var k = 1 - Math.exp(-dt * 0.0085);
       state.dispParams = lerp(state.dispParams, cur.params, k);
       state.dispExperts = lerp(state.dispExperts, cur.experts, k);
@@ -608,17 +839,26 @@
       state.morphCompact = lerp(state.morphCompact, targetMorph, 1 - Math.exp(-dt * 0.0075));
       state.quantProgress = lerp(state.quantProgress, targetQuant, 1 - Math.exp(-dt * 0.0075));
 
-      // Token stream update
-      state.tokenSpawnAcc += dt;
-      var spawnEvery = state.stageIdx === 5 ? 110 : 170;
-      if (state.tokenSpawnAcc >= spawnEvery && state.tokens.length < 22) {
-        state.tokenSpawnAcc = 0;
-        spawnToken();
+      state.tokenTimer += dt;
+      if (state.tokenTimer >= cur.tokenIntervalMs && state.activePulses.length < 3) {
+        state.tokenTimer = 0;
+        spawnTokenPulse();
       }
-      for (var i = state.tokens.length - 1; i >= 0; i--) {
-        state.tokens[i].progress += (dt / 1000) * state.tokens[i].speed;
-        if (state.tokens[i].progress >= 1) {
-          state.tokens.splice(i, 1);
+
+      for (var i = state.activePulses.length - 1; i >= 0; i--) {
+        var pulse = state.activePulses[i];
+        var prevProg = pulse.progress;
+        pulse.progress += (dt / 1000) * pulse.speed;
+
+        if (prevProg < 0.70 && pulse.progress >= 0.70) {
+          for (var r = 0; r < pulse.routes.length; r++) {
+            state.expertHeat[pulse.routes[r]] = 1.0;
+          }
+        }
+        if (pulse.progress >= 1.0) {
+          state.emittedCount += 1;
+          state.flashLmHead = 1.0;
+          state.activePulses.splice(i, 1);
         }
       }
 
@@ -630,6 +870,8 @@
   }
 
   window.addEventListener("resize", draw);
+  spawnTokenPulse();
+  state.activePulses[0].progress = 0.45;
   syncControls();
   updateMetricsText();
   draw();
