@@ -232,7 +232,7 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   (
     [Compressed `Qwen4-35B-A3B` (`113.6 GB`) into a standalone `9.00B` model (`17.99 GB` BF16, `5.23 GiB` `Q4_K_M`) via bit-exact HTTP Range tensor slicing (`256 -> 48` routed experts/layer) and PLE n-gram table compaction without downloading the full checkpoint.],
     [Followed up unhealed baselines (`v1`/`v2`) with Level-1 healing on `1× H100 PCIe` (`712M` trainable parameters, `13.1M` tokens, `~4.6 EUR`), dropping base8 PPL `20.77 -> 10.30` (`1.49x` teacher) and OOD PPL `32.97 -> 14.58` with `0` generation loops.],
-    [Extended the pruning + healing pipeline (`b3.8`) to `Gemma 4 26B-A4B` (`128 -> 37` and `24` experts/layer) with offline `llama.cpp` parity (`0.9999995` cosine similarity).],
+    [Extended the pruning pipeline (`b3.8`) to `Gemma 4 26B-A4B` (`128 -> 37` and `24` experts/layer), validating offline `llama.cpp` parity (`0.9999995` cosine similarity) before closing the line after Phase 0 diagnostics without running healing.],
   ),
 )
 

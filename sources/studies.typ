@@ -139,7 +139,7 @@ Self-directed, Master's-level technical curriculum and reproducible GPU/edge ben
 - *M0–M1 — Systems Foundations & LLM Serving Internals*: Linux/SRE & Docker fire drills, GPU roofline & memory-stride analysis, KV-cache arithmetic (GQA vs. DeepSeek MLA).
 - *M2 — AI Infrastructure & GPU Systems*: CUDA C++ (GEMM tiling, coalescing, warp shuffles, online softmax), Nsight Systems (`nsys`) profiling, vLLM vs. SGLang, NCCL distributed parallelism, Kubernetes GPU scheduling (`kind` + KWOK + Kueue + DCGM), Slurm, and self-service ML platform (`FastAPI` + SDK + `torchrun` + Ray Train).
 - *M3 — Enterprise MLOps & Agentic Platform*: Databricks Mosaic AI, MLflow 3, Unity Catalog, agentic evaluations (`mlflow.genai.evaluate`), RAG health, OpenTelemetry/FinOps, K8s serving (Seldon/Knative, Istio, ArgoCD, Crossplane), and multi-region SRE SLOs.
-- *M4 — Edge-AI Sub-2-Bit, KL-QAT & MoE Pruning*: Extreme quantization (`PQ2_0`, `TQ1_0`, `PTQ1_0`), Hadamard (FWHT) & GPTQ, H100 `AdamW8bit` KL-QAT, streaming MoE expert pruning & healing (`Qwen4-35B -> 9B`, `Gemma 4 26B-A4B`), custom CUDA `sm_61` `__dp4a` kernels, and \<8W edge serving.
+- *M4 — Edge-AI Sub-2-Bit, KL-QAT & MoE Pruning*: Extreme quantization (`PQ2_0`, `TQ1_0`, `PTQ1_0`), Hadamard (FWHT) & GPTQ, H100 `AdamW8bit` KL-QAT, streaming MoE expert pruning & healing (`Qwen4-35B -> 9B`), `Gemma 4 26B-A4B` pruning validation, custom CUDA `sm_61` `__dp4a` kernels, and \<8W edge serving.
 - *M5 — System Design Practicum*: Production designs for multi-tenant LLM serving, GPU cluster schedulers, GPU auto-remediation, distributed checkpoints, and self-service training platforms.
 
 == Measured Hardware-in-the-Loop & H100 Benchmarks
