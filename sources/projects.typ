@@ -64,11 +64,12 @@
   html.elem("a", attrs: attrs, label)
 }
 
-#let project(name, scope, stack, url: none, url-label: none, bullets) = context {
+#let project(name, scope, stack, url: none, url-html: none, url-label: none, bullets) = context {
+  let resolved-url = if target() == "html" and url-html != none { url-html } else { url }
   if target() == "paged" {
     block(breakable: false)[
-      #if url != none [
-        *#name* — #link(url)[#if url-label != none { url-label } else { url }] #text(size: 8.6pt, fill: text-muted)[(#scope)]
+      #if resolved-url != none [
+        *#name* — #link(resolved-url)[#if url-label != none { url-label } else { resolved-url }] #text(size: 8.6pt, fill: text-muted)[(#scope)]
       ] else [
         *#name* #text(size: 8.6pt, fill: text-muted)[(#scope)]
       ]
@@ -84,9 +85,9 @@
           #html.elem("h4", attrs: (class: "project-title"), [#name])
           #html.elem("span", attrs: (class: "scope-badge"), [#scope])
         ])
-        #if url != none {
-          html.elem("a", attrs: (class: "project-link", href: url), [
-            #if url-label != none { url-label } else { url } ↗
+        #if resolved-url != none {
+          html.elem("a", attrs: (class: "project-link", href: resolved-url), [
+            #if url-label != none { url-label } else { resolved-url } #if url-html != none { "→" } else { "↗" }
           ])
         }
       ])
@@ -197,27 +198,28 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
 == 2. GPU Optimization, Quantization & ML Platform Labs
 
 #project(
-  "llama.cpp (Fork) — Multi-Agent CUDA Kernel Optimization (sm_61)",
+  "llama.cpp — CUDA sm_61 Sub-2-Bit Kernels (PQ2_0 / __dp4a)",
   "Public Repository",
-  "CUDA C++ · Pascal sm_61 (GTX 1050) · Multi-Agent Chatrooms · Sub-2-Bit & MTP Kernels",
+  "CUDA C++ · Pascal sm_61 (GTX 1050) · PQ2_0 / __dp4a · MTP Kernels",
   url: "https://github.com/TheUnixRoot/llama.cpp",
   url-label: "github.com/TheUnixRoot/llama.cpp",
   (
-    [Custom `llama.cpp` fork (`prism` branch) hosting CUDA kernel optimizations targeting NVIDIA Pascal (`sm_61`, GTX 1050 2 GB).],
-    [Optimized via an autonomous multi-agent chatroom workflow where specialized agents iteratively propose, benchmark, and audit kernel-level changes (`+53.4%` token-generation throughput on `PQ2_0 + Q8_1 __dp4a` kernels and `67.82 tok/s` with MTP speculative decoding).],
+    [Custom `llama.cpp` fork (`prism` branch) hosting low-level CUDA kernel optimizations targeting NVIDIA Pascal (`sm_61`, GTX 1050 2 GB).],
+    [Engineered `+53.4%` decode throughput (`49.25 tok/s` and `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels, validated through an automated verification and benchmark harness.],
   ),
 )
 
 #project(
-  "AI-infra-study — GPU Systems, CUDA Kernels & MLOps Lab",
-  "Public Repo & Live Portal",
+  "AI Infrastructure & MLOps Lab — Studies & Benchmarks",
+  "English Portal & Public Repo",
   "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · H100 KL-QAT · Ray Train",
-  url: "https://theunixroot.github.io/AI-infra-study/",
-  url-label: "theunixroot.github.io/AI-infra-study",
+  url: "https://theunixroot.github.io/portfolio/html/studies.html",
+  url-html: "studies.html",
+  url-label: "Studies & Benchmarks",
   (
     [Reproducible AI infrastructure lab bridging low-level GPU kernel engineering (`sm_61` tiled GEMM, online softmax, sub-2-bit quantized dot-product kernels, `nsys` profiling) with production LLM serving (`vLLM`, `SGLang`, KV-cache capacity modeling).],
     [Automates ephemeral cloud GPU runs on Scaleway `H100` via Terraform workspaces, `AdamW8bit` KL-QAT training, `64 MiB` multipart object-storage staging, and SHA-256-verified Hugging Face publication.],
-    [Implements a self-service ML platform prototype (`FastAPI` + SDK, Ray Train fault-tolerance recovery), Kubernetes GPU scheduling (`KWOK`, `Kueue`, `DCGM`, `ArgoCD`), and an autonomous Worker-Auditor experimentation harness.],
+    [Implements a self-service ML platform prototype (`FastAPI` + SDK, Ray Train fault-tolerance recovery), Kubernetes GPU scheduling (`KWOK`, `Kueue`, `DCGM`, `ArgoCD`), and an automated hardware-in-the-loop verification harness (#link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study]).],
   ),
 )
 
@@ -228,8 +230,8 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   url: "https://huggingface.co/Theunixroot/Qwen4-9B-A3B",
   url-label: "huggingface.co/Theunixroot/Qwen4-9B-A3B",
   (
-    [Compressed `Qwen4-35B-A3B` (`113.6 GB`) into a standalone `9.00B` model (`17.99 GB` BF16, `5.232 GiB` `Q4_K_M`) via bit-exact HTTP Range tensor slicing (`256 -> 48` routed experts/layer) and PLE n-gram table compaction without downloading the full checkpoint.],
-    [Followed up negative zero-training baselines (`v1`/`v2`) with Level-1 healing on `1× H100 PCIe` (`712M` trainable parameters, `13.1M` tokens, `~4.6 EUR`), passing the coherence gate (`COHERENT: true`, PPL `10.30 = 1.49x` teacher, `10/12` battery prompts, `0` loops, `0.44x` OOD PPL gain over `v2`).],
+    [Compressed `Qwen4-35B-A3B` (`113.6 GB`) into a standalone `9.00B` model (`17.99 GB` BF16, `5.23 GiB` `Q4_K_M`) via bit-exact HTTP Range tensor slicing (`256 -> 48` routed experts/layer) and PLE n-gram table compaction without downloading the full checkpoint.],
+    [Followed up unhealed baselines (`v1`/`v2`) with Level-1 healing on `1× H100 PCIe` (`712M` trainable parameters, `13.1M` tokens, `~4.6 EUR`), dropping base8 PPL `20.77 -> 10.30` (`1.49x` teacher) and OOD PPL `32.97 -> 14.58` with `0` generation loops.],
     [Extended the pruning + healing pipeline (`b3.8`) to `Gemma 4 26B-A4B` (`128 -> 37` and `24` experts/layer) with offline `llama.cpp` parity (`0.9999995` cosine similarity).],
   ),
 )
@@ -241,20 +243,20 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   url: "https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0",
   url-label: "huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0",
   (
-    [*Qwen3.5-4B-KLQAT-PQ2_0*: 400-step KL-QAT on H100 cutting KLD `1.436 -> 0.8068` and PPL `32.73 -> 16.53` vs untrained PTQ (`1093.4 MiB` GGUF, `27.85 tok/s` `tg128`, `256.11 tok/s` `pp512` on GTX 1050).],
-    [*Gemma-4-E2B-KLQAT-PQ2_0* (#link("https://huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0")[huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0]): 300-step KL-QAT lowering KLD `1.106 -> 0.8066` (`2681.5 MiB` GGUF, `31.32 tok/s` `tg128`, `1499 MiB` delta VRAM).],
-    [*Qwen3.5-4B-Exp007-GTX1050-GGUF* (#link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF]): imatrix mixed-precision 2-bit + MTP speculative decoding (`1448 MiB`, `21.85 tok/s`, PPL `15.79`).],
+    [*Qwen3.5-4B-KLQAT-PQ2_0*: 400-step KL-QAT on H100 cutting KLD `1.436 -> 0.8068` and PPL `32.73 -> 16.53` vs untrained PTQ (`1093.4 MiB` GGUF weights, `27.85 tok/s` `tg128`, `256.11 tok/s` `pp512`, `1737 MiB` peak VRAM on GTX 1050).],
+    [*Gemma-4-E2B-KLQAT-PQ2_0* (#link("https://huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0")[huggingface.co/Theunixroot/Gemma-4-E2B-KLQAT-PQ2_0]): 300-step KL-QAT lowering KLD `1.106 -> 0.8066` (`2681.5 MiB` GGUF weights, `31.32 tok/s` `tg128`, `1499 MiB` delta VRAM).],
+    [*Qwen3.5-4B-Exp007-GTX1050-GGUF* (#link("https://huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF")[huggingface.co/Theunixroot/Qwen3.5-4B-Exp007-GTX1050-GGUF]): imatrix mixed-precision 2-bit + MTP speculative decoding (`1448 MiB` GGUF weights, `21.85 tok/s`, PPL `15.79`).],
   ),
 )
 
 #project(
   "LogFit — Heterogeneous Parallel Compute Scheduler",
-  "Public Repository",
+  "Monograph & Public Repository",
   "C++17 · Intel oneTBB · oneAPI / SYCL · OpenCL · Dynamic Load Balancing",
-  url: "https://github.com/TheUnixRoot/Logfit",
-  url-label: "github.com/TheUnixRoot/Logfit",
+  url: "https://theunixroot.github.io/Logfit",
+  url-label: "theunixroot.github.io/Logfit",
   (
-    [Dynamic parallel runtime scheduler (`LogFitEngine`, `GraphScheduler`, `PipelineScheduler`) balancing compute-graph and pipeline execution across heterogeneous CPU and GPU/accelerator backends.],
+    [Dynamic parallel runtime scheduler (`LogFitEngine`, `GraphScheduler`, `PipelineScheduler`) balancing compute-graph and pipeline execution across heterogeneous CPU and GPU/accelerator backends (source: #link("https://github.com/TheUnixRoot/Logfit")[github.com/TheUnixRoot/Logfit]).],
   ),
 )
 

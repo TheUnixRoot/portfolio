@@ -110,7 +110,7 @@
     ]
     #v(2pt)
     #text(size: 8.8pt, fill: text-muted)[
-      Study Portal: #link("https://theunixroot.github.io/AI-infra-study/")[theunixroot.github.io/AI-infra-study] |
+      Lab Repo: #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study] |
       #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
       #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
       #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
@@ -123,7 +123,7 @@
       = AI INFRASTRUCTURE, GPU SYSTEMS & EDGE-AI STUDIES
       #html.elem("p", attrs: (class: "subtitle"), [Juan Pedro Domínguez Berdún — Research, Benchmarks & Continuous Training])
       #html.elem("p", attrs: (class: "meta"), [
-        Study Portal: #link("https://theunixroot.github.io/AI-infra-study/")[theunixroot.github.io/AI-infra-study] ·
+        Lab Repo: #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study] ·
         #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
         #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
         #link("https://github.com/TheUnixRoot")[GitHub] ·
@@ -134,7 +134,7 @@
 }
 
 == AI Infrastructure & Agentic MLOps Study Program (Ongoing)
-Self-directed, Master's-level technical curriculum and reproducible GPU/edge benchmarking lab built with Typst, MkDocs Material, Docker (CUDA 12.6), and an autonomous Worker-Auditor research loop (`research_chatroom`) — repository at #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study].
+Self-directed, Master's-level technical curriculum and reproducible GPU/edge benchmarking lab built with Typst, Docker (CUDA 12.6), and an automated hardware-in-the-loop verification harness — repository at #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study].
 
 - *M0–M1 — Systems Foundations & LLM Serving Internals*: Linux/SRE & Docker fire drills, GPU roofline & memory-stride analysis, KV-cache arithmetic (GQA vs. DeepSeek MLA).
 - *M2 — AI Infrastructure & GPU Systems*: CUDA C++ (GEMM tiling, coalescing, warp shuffles, online softmax), Nsight Systems (`nsys`) profiling, vLLM vs. SGLang, NCCL distributed parallelism, Kubernetes GPU scheduling (`kind` + KWOK + Kueue + DCGM), Slurm, and self-service ML platform (`FastAPI` + SDK + `torchrun` + Ray Train).
@@ -160,8 +160,8 @@ Self-directed, Master's-level technical curriculum and reproducible GPU/edge ben
     [*`b1_3_profiling`*], [Nsight Systems (`nsys`) H2D transfer optimization], [`2.08x` speedup via `pin_memory`],
     [*`b3_1_klqat_4b`*], [`Qwen3.5-4B` H100 KL-QAT (`PQ2_0`, 400 steps)], [`PPL 16.53` (`-49.5%`), `1093 MiB`, `27.9 tok/s`],
     [*`b3_2_gemma4_klqat`*], [`Gemma 4 E2B` H100 KL-QAT (`PQ2_0`, 300 steps)], [`KLD 1.11 -> 0.81`, `31.3 tok/s`, `1499 MiB`],
-    [*`b3_3_qwen35_4b_mix`*], [Autonomous Worker-Auditor mixed-precision + MTP], [`21.85 tok/s`, `1448 MiB`, `PPL 15.79`],
-    [*`b3_4_qwen4_9b_moe`*], [`Qwen4-35B->9B` MoE surgery (`256->48`) + H100 heal], [`5.23 GiB Q4_K_M`, `10/12` pass, `0` loops],
+    [*`b3_3_qwen35_4b_mix`*], [Hardware-in-the-loop mixed-precision + MTP], [`21.85 tok/s`, `1448 MiB` weights, `PPL 15.79`],
+    [*`b3_4_qwen4_9b_moe`*], [`Qwen4-35B->9B` MoE surgery (`256->48`) + H100 heal], [`PPL 20.77 -> 10.30`, `5.23 GiB Q4_K_M`, `0` loops],
     [*`b3_4_pq2_mtp_ncols24`*], [Custom CUDA `sm_61` `PQ2_0 + Q8_1 __dp4a` kernels], [`49.25 tok/s` (`+53.4%`), `67.82 tok/s` MTP],
     [*`b5_6_ml_platform_lab`*], [Self-service ML platform (`torchrun` + Ray Train)], [`60/60` fault-tolerance tests passing],
   )
@@ -172,7 +172,7 @@ Self-directed, Master's-level technical curriculum and reproducible GPU/edge ben
 == Formal Education & Technical Training
 
 *B.Sc. in Computer Science — University of Málaga* (2014 – 2018) \
-8.5/10 average with 11 merits · Heterogeneous parallel scheduling research continued in #link("https://github.com/TheUnixRoot/Logfit")[`Logfit`] (C++17 / Intel oneTBB / SYCL / OpenCL).
+8.5/10 average with 11 merits · Heterogeneous parallel scheduling research continued in #link("https://theunixroot.github.io/Logfit")[`Logfit`] (#link("https://github.com/TheUnixRoot/Logfit")[GitHub], C++17 / Intel oneTBB / SYCL / OpenCL).
 
 #pv(2pt)
 *Continuous Technical Training:* GitOps/ArgoCD · Terraform · AWS Serverless · Puppet

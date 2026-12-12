@@ -175,12 +175,12 @@
 
 // About Me
 == About Me
-Cloud-native infrastructure and platform engineer with 9+ years designing, automating, and operating production systems (Kubernetes, AWS, Terraform, GitOps, observability, 100% Linux) — now applied directly to *AI Infrastructure & MLOps*. Focused on multi-tenant LLM serving and routing gateways, FinOps deferred batch scheduling, deterministic MCP agent control planes, and low-VRAM CUDA/quantization optimization.
+Cloud-native infrastructure and platform engineer with 9+ years designing, automating, and operating production systems (Kubernetes, AWS, Terraform, GitOps, observability, 100% Linux) — now applied directly to *AI Infrastructure & MLOps*, bridging multi-tenant Kubernetes serving down to CUDA kernels and sub-2-bit model compression.
 
 // Selected AI Infrastructure Systems
 == Selected AI Infrastructure Systems
-- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels via an autonomous multi-agent optimization loop (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Portfolio]) } }).
-- *MoE Weight Surgery & Sub-2-Bit Quantization (`Qwen4-9B-A3B` · `Qwen3.5-4B` · `Gemma 4`)*: Compressed `Qwen4-35B-A3B` (`256 -> 48` experts/layer) to `9.0B` (`5.23 GiB` `Q4_K_M`) with H100 Level-1 healing (#safe_link("https://huggingface.co/Theunixroot/Qwen4-9B-A3B", [Qwen4-9B-A3B])), and shipped `KL-QAT PQ2_0` / mixed-precision 2-bit GGUFs running `4B` LLMs in `1.09–1.45 GB` (`21.85–27.85 tok/s` on 2 GB VRAM: #safe_link("https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0", [Hugging Face])).
+- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA decode throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels validated through an automated hardware-in-the-loop benchmark harness (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Portfolio]) } }).
+- *MoE Weight Surgery & Sub-2-Bit Quantization (`Qwen4-9B-A3B` · `Qwen3.5-4B`)*: Compressed `Qwen4-35B-A3B` (`256 -> 48` experts/layer) to `9.0B` (`5.23 GiB` `Q4_K_M`, PPL `20.77 -> 10.30`) with H100 Level-1 healing (#safe_link("https://huggingface.co/Theunixroot/Qwen4-9B-A3B", [Qwen4-9B-A3B])), and shipped `KL-QAT PQ2_0` / mixed-precision 2-bit GGUFs (`1.09–1.45 GB` weights fitting `2 GB` VRAM at `21.85–27.85 tok/s`: #safe_link("https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0", [Hugging Face])).
 - *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#safe_link("https://topological-moe-gateway.pages.dev/", [topological-moe-gateway.pages.dev])), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Architecture & Systems]) } }).
 
 // Professional Experience
@@ -238,6 +238,7 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
   "DevOps Engineer",
   "Verisk – Specialty Business Solutions",
   "Jul 2017 – Dec 2019",
+  location: "Málaga, Spain",
   (
     [Automated application delivery to AWS (EC2, S3) using Azure DevOps, GitLab, Terraform, Chef, and Octopus Deploy.],
     [Built automated deployment pipelines and spearheaded development of a C\# deployment tool for on-premises customer datacenters.],
@@ -273,7 +274,7 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
 
 #block(breakable: false, above: 4pt, below: 8pt)[
   *AI Infrastructure & MLOps — Continuous Training (Ongoing)* \
-  Reproducible GPU systems, LLM serving, and MLOps study program: #safe_link("https://theunixroot.github.io/AI-infra-study", [theunixroot.github.io/AI-infra-study])
+  Reproducible GPU systems, LLM serving, and MLOps benchmarks: #context { if target() == "html" { link("studies.html")[Studies & Benchmarks] } else { safe_link("https://theunixroot.github.io/portfolio/html/studies.html", [theunixroot.github.io/portfolio/html/studies.html]) } }
 ]
 
 #block(breakable: false, above: 6pt, below: 8pt)[

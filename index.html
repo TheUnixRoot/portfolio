@@ -54,7 +54,7 @@
         <p class="hero-summary">
           Building production <strong>AI Infrastructure and MLOps</strong> systems on top of 9+ years of cloud-native platform engineering
           (Kubernetes, AWS, Terraform, GitOps, observability, 100% Linux): OpenAI-compatible inference gateways, deferred batch FinOps schedulers,
-          deterministic MCP agent control planes, and low-VRAM CUDA/quantization optimization.
+          and deterministic MCP agent control planes — bridging multi-tenant Kubernetes serving down to CUDA kernels and sub-2-bit model compression.
         </p>
 
         <div class="kpi-bar" aria-label="Verified Engineering Proof Points">
@@ -64,15 +64,15 @@
           </div>
           <div class="kpi-item">
             <span class="kpi-value">+53.4%</span>
-            <span class="kpi-label">CUDA <code>sm_61</code> kernel speedup</span>
+            <span class="kpi-label">CUDA <code>sm_61</code> decode speedup</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-value">1.45 GB</span>
-            <span class="kpi-label">4B LLM quantized VRAM</span>
+            <span class="kpi-value">1.09 GB</span>
+            <span class="kpi-label">4B <code>PQ2_0</code> weights (&lt;2 GB VRAM)</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-value">60 / 60</span>
-            <span class="kpi-label">Ray Train fault-tolerance tests</span>
+            <span class="kpi-value">20.77 → 10.30</span>
+            <span class="kpi-label">Qwen4-9B healing PPL (H100)</span>
           </div>
         </div>
 
@@ -195,14 +195,14 @@
             <p class="card-metric">Zero-retention · Automated PII redaction</p>
           </a>
 
-          <a class="card system-card" href="https://theunixroot.github.io/AI-infra-study/" target="_blank" rel="noopener noreferrer">
+          <a class="card system-card" href="./html/studies.html">
             <div class="card-top">
-              <span class="kicker kicker-oss"><span class="kicker-dot" aria-hidden="true"></span>Open Source</span>
-              <span class="ext-arrow" aria-hidden="true">↗</span>
+              <span class="kicker kicker-oss"><span class="kicker-dot" aria-hidden="true"></span>Lab &amp; Benchmarks</span>
+              <span class="ext-arrow" aria-hidden="true">→</span>
             </div>
             <h3 class="card-title">AI Infrastructure &amp; MLOps Lab</h3>
-            <p class="card-desc">Reproducible CUDA kernels, H100 KL-QAT &amp; MoE pruning pipelines, vLLM/SGLang serving, K8s GPU scheduling, and Ray Train.</p>
-            <p class="card-metric">60/60 Ray Train tests · Scaleway H100 IaC</p>
+            <p class="card-desc">Reproducible CUDA kernels, H100 KL-QAT &amp; MoE pruning pipelines, vLLM/SGLang serving, and K8s GPU scheduling.</p>
+            <p class="card-metric">CUDA sm_61 · H100 KL-QAT · MoE Pruning</p>
           </a>
 
           <a class="card system-card" href="https://huggingface.co/Theunixroot/Qwen4-9B-A3B" target="_blank" rel="noopener noreferrer">
@@ -211,8 +211,8 @@
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
             <h3 class="card-title">Qwen4-9B-A3B — MoE Surgery &amp; Healing</h3>
-            <p class="card-desc">HTTP-Range weight surgery pruning <code>Qwen4-35B-A3B</code> (256 → 48 experts/layer) followed by H100 Level-1 healing.</p>
-            <p class="card-metric">5.23 GiB Q4_K_M · 10/12 pass · 0 loops</p>
+            <p class="card-desc">HTTP-Range weight surgery pruning <code>Qwen4-35B-A3B</code> (256 → 48 experts/layer), H100 healing, and OOD PPL drop (32.97 → 14.58).</p>
+            <p class="card-metric">PPL 20.77 → 10.30 · 5.23 GiB Q4_K_M</p>
           </a>
 
           <a class="card system-card" href="https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0" target="_blank" rel="noopener noreferrer">
@@ -221,8 +221,8 @@
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
             <h3 class="card-title">KL-QAT Sub-2-Bit Models (2 GB VRAM)</h3>
-            <p class="card-desc">H100 <code>AdamW8bit</code> KL-QAT <code>PQ2_0</code> &amp; mixed-precision GGUFs for <code>Qwen3.5-4B</code> and <code>Gemma 4 E2B</code> on Pascal <code>sm_61</code>.</p>
-            <p class="card-metric">1093 MiB · 27.85 tok/s · PPL 16.53</p>
+            <p class="card-desc">H100 <code>AdamW8bit</code> KL-QAT <code>PQ2_0</code> &amp; mixed-precision 2-bit GGUFs for <code>Qwen3.5-4B</code> on Pascal <code>sm_61</code>.</p>
+            <p class="card-metric">1093 MiB weights · 27.85 tok/s · PPL 16.53</p>
           </a>
 
           <a class="card system-card" href="https://github.com/TheUnixRoot/llama.cpp" target="_blank" rel="noopener noreferrer">
@@ -230,18 +230,18 @@
               <span class="kicker kicker-cuda"><span class="kicker-dot" aria-hidden="true"></span>CUDA / C++</span>
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
-            <h3 class="card-title">llama.cpp — Multi-Agent CUDA (sm_61)</h3>
-            <p class="card-desc">Custom <code>prism</code> fork optimizing sub-2-bit <code>PQ2_0 + Q8_1 __dp4a</code> CUDA kernels via multi-agent audit loops.</p>
-            <p class="card-metric">+53.4% throughput · 67.82 tok/s MTP</p>
+            <h3 class="card-title">llama.cpp — CUDA sm_61 Sub-2-Bit Kernels (PQ2_0 / __dp4a)</h3>
+            <p class="card-desc">Custom <code>prism</code> fork optimizing <code>PQ2_0 + Q8_1 __dp4a</code> CUDA kernels and MTP support via an automated verification &amp; benchmark harness.</p>
+            <p class="card-metric">+53.4% decode · 67.82 tok/s MTP</p>
           </a>
 
-          <a class="card system-card" href="https://github.com/TheUnixRoot/Logfit" target="_blank" rel="noopener noreferrer">
+          <a class="card system-card" href="https://theunixroot.github.io/Logfit" target="_blank" rel="noopener noreferrer">
             <div class="card-top">
               <span class="kicker kicker-cuda"><span class="kicker-dot" aria-hidden="true"></span>CUDA / C++</span>
               <span class="ext-arrow" aria-hidden="true">↗</span>
             </div>
             <h3 class="card-title">LogFit Parallel Scheduler</h3>
-            <p class="card-desc">Dynamic heterogeneous compute-graph and pipeline runtime scheduler across CPU and GPU/accelerator backends.</p>
+            <p class="card-desc">Interactive monograph and dynamic heterogeneous compute-graph runtime across CPU and GPU/accelerator backends.</p>
             <p class="card-metric">C++17 · Intel oneTBB · SYCL · OpenCL</p>
           </a>
         </div>
