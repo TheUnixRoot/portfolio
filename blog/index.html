@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog — Juan Pedro Domínguez Berdún</title>
+  <meta name="description" content="Short notes on inference, GPUs and operating AI platforms.">
+  <link rel="canonical" href="https://theunixroot.dev/blog/">
+  <meta property="og:title" content="Blog — Juan Pedro Domínguez Berdún">
+  <meta property="og:description" content="Short notes on inference, GPUs and operating AI platforms.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://theunixroot.dev/blog/">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b8b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%23f7f5f0'%3EJP%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("portfolio-theme"); } catch (e) {}
+      var theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="top-nav" aria-label="Primary">
+      <div class="nav-links">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../html/cv.html">CV</a>
+        <a class="nav-link" href="../html/projects.html">Projects</a>
+        <a class="nav-link" href="../html/studies.html">Studies</a>
+        <a class="nav-link" href="../articles/">Articles</a>
+        <a class="nav-link active" href="../blog/" aria-current="page">Blog</a>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme">Dark</button>
+        <a class="btn-pdf" href="../docs/cv.pdf" download>CV.pdf ↓</a>
+      </div>
+    </nav>
+
+    <main class="doc-sheet">
+      <header class="doc-header">
+        <p class="eyebrow">BLOG</p>
+        <h1>Blog</h1>
+        <p class="subtitle">Short notes and work log: what gets tried, what fails and why.</p>
+      </header>
+
+      <section class="editorial-section" aria-label="Blog posts">
+        <div class="doc-card">
+          <div class="doc-card-body">
+            <h3 class="card-title">No posts yet</h3>
+            <p class="card-desc">The first entries are in preparation. Meanwhile, the long-form write-ups are in <a href="../articles/">Articles</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="../html/cv.html">Curriculum Vitae</a>
+        <a href="../html/projects.html">AI Infra Portfolio</a>
+        <a href="../html/studies.html">Studies &amp; Benchmarks</a>
+        <a href="../articles/">Articles</a>
+        <a href="../blog/">Blog</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.querySelector("[data-theme-toggle]");
+      if (!btn) return;
+      function sync() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = isDark ? "Light" : "Dark";
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        btn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -122,6 +122,8 @@
         #nav_link("cv.html", [CV], true)
         #nav_link("projects.html", [Projects], false)
         #nav_link("studies.html", [Studies], false)
+        #nav_link("../articles/", [Articles], false)
+        #nav_link("../blog/", [Blog], false)
       ])
       #html.elem("div", attrs: (class: "nav-actions"), [
         #html.elem("button", attrs: (
@@ -146,7 +148,7 @@
     #block(spacing: 2pt)[
       #text(size: 8.8pt, fill: text-muted)[
         Málaga, Spain (Remote · EU) |
-        #safe_link("mailto:juanpe.domber@gmail.com", [juanpe.domber\@gmail.com]) |
+        #safe_link("mailto:juanpe.domber@theunixroot.dev", [juanpe.domber\@theunixroot.dev]) |
         #safe_link("tel:+34629135428", [+34 629 13 54 28])
       ]
     ]
@@ -164,7 +166,7 @@
       #html.elem("p", attrs: (class: "subtitle"), [AI Infrastructure & MLOps Engineer · Senior DevOps & Cloud Platform])
       #html.elem("p", attrs: (class: "meta"), [
         Málaga, Spain (Remote · EU) ·
-        #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
+        #link("mailto:juanpe.domber@theunixroot.dev")[juanpe.domber\@theunixroot.dev] ·
         #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
         #link("https://github.com/TheUnixRoot")[GitHub] ·
         #link("https://huggingface.co/Theunixroot")[Hugging Face]
@@ -179,9 +181,9 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
 
 // Selected AI Infrastructure Systems
 == Selected AI Infrastructure Systems
-- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA decode throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels validated through an automated hardware-in-the-loop benchmark harness (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Portfolio]) } }).
+- *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA decode throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels validated through an automated hardware-in-the-loop benchmark harness (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.dev/html/projects.html", [Portfolio]) } }).
 - *MoE Weight Surgery & Sub-2-Bit Quantization (`Qwen4-9B-A3B` · `Qwen3.5-4B`)*: Compressed `Qwen4-35B-A3B` (`256 -> 48` experts/layer) to `9.0B` (`5.23 GiB` `Q4_K_M`, PPL `20.77 -> 10.30`) with H100 Level-1 healing (#safe_link("https://huggingface.co/Theunixroot/Qwen4-9B-A3B", [Qwen4-9B-A3B])), and shipped `KL-QAT PQ2_0` / mixed-precision 2-bit GGUFs (`1093–1448 MiB` weights fitting `2 GB` VRAM at `21.85–27.85 tok/s`: #safe_link("https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0", [Hugging Face])).
-- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#safe_link("https://topological-moe-gateway.pages.dev/", [topological-moe-gateway.pages.dev])), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.github.io/portfolio/html/projects.html", [Architecture & Systems]) } }).
+- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#safe_link("https://moe.theunixroot.dev/", [moe.theunixroot.dev])), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.dev/html/projects.html", [Architecture & Systems]) } }).
 
 // Professional Experience
 == Professional Experience
@@ -274,7 +276,7 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
 
 #block(breakable: false, above: 4pt, below: 8pt)[
   *AI Infrastructure & MLOps — Continuous Training (Ongoing)* \
-  Reproducible GPU systems, LLM serving, and MLOps benchmarks: #context { if target() == "html" { link("studies.html")[Studies & Benchmarks] } else { safe_link("https://theunixroot.github.io/portfolio/html/studies.html", [theunixroot.github.io/portfolio/html/studies.html]) } }
+  Reproducible GPU systems, LLM serving, and MLOps benchmarks: #context { if target() == "html" { link("studies.html")[Studies & Benchmarks] } else { safe_link("https://theunixroot.dev/html/studies.html", [theunixroot.dev/html/studies.html]) } }
 ]
 
 #block(breakable: false, above: 6pt, below: 8pt)[

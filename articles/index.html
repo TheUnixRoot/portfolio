@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articles — Juan Pedro Domínguez Berdún</title>
+  <meta name="description" content="Technical articles on AI infrastructure, CUDA sm_61 kernels, sub-2-bit compression and heterogeneous scheduling.">
+  <link rel="canonical" href="https://theunixroot.dev/articles/">
+  <meta property="og:title" content="Articles — Juan Pedro Domínguez Berdún">
+  <meta property="og:description" content="Technical articles on AI infrastructure, CUDA sm_61 kernels, sub-2-bit compression and heterogeneous scheduling.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://theunixroot.dev/articles/">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b8b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%23f7f5f0'%3EJP%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("portfolio-theme"); } catch (e) {}
+      var theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="top-nav" aria-label="Primary">
+      <div class="nav-links">
+        <a class="nav-link" href="../index.html">Home</a>
+        <a class="nav-link" href="../html/cv.html">CV</a>
+        <a class="nav-link" href="../html/projects.html">Projects</a>
+        <a class="nav-link" href="../html/studies.html">Studies</a>
+        <a class="nav-link active" href="../articles/" aria-current="page">Articles</a>
+        <a class="nav-link" href="../blog/">Blog</a>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme">Dark</button>
+        <a class="btn-pdf" href="../docs/cv.pdf" download>CV.pdf ↓</a>
+      </div>
+    </nav>
+
+    <main class="doc-sheet">
+      <header class="doc-header">
+        <p class="eyebrow">ARTICLES</p>
+        <h1>Technical Articles</h1>
+        <p class="subtitle">Long-form documents with sources and numbers traceable to a measurement. Negative results are published like the positive ones.</p>
+      </header>
+
+      <section class="editorial-section" aria-label="Article list">
+        <div class="doc-grid">
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">01 / ES · THESIS</span>
+              <h3 class="card-title">Heterogeneous <code>parallel_for</code> on Intel oneAPI — thesis</h3>
+              <p class="card-desc">Bachelor thesis (University of Málaga, 2021): the LogFit adaptive scheduler over oneTBB, OpenCL and SYCL. Written in Spanish; HTML and PDF.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://logfit.theunixroot.dev/memoria/memoria.html" target="_blank" rel="noopener noreferrer">Read →</a>
+            </div>
+          </article>
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">02 / ES · REPORT</span>
+              <h3 class="card-title">Measured results report (GTX 1050)</h3>
+              <p class="card-desc">Numbers measured on a 2 GB Pascal GPU: strides, CUDA GEMM, profiling and KV cache. No simulated data. In Spanish.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://campus.theunixroot.dev/INFORME_RESULTADOS/" target="_blank" rel="noopener noreferrer">Read →</a>
+            </div>
+          </article>
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">03 / ES · LAB</span>
+              <h3 class="card-title">Gemma 4 E2B ternary: a negative result</h3>
+              <p class="card-desc">PTQ N3A-1.5 on Gemma 4 E2B gave KLD 1.106 vs 0.059 for the official Q4_0, and why that line was closed. In Spanish.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://campus.theunixroot.dev/b3_2_gemma4_edge/" target="_blank" rel="noopener noreferrer">Read →</a>
+            </div>
+          </article>
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">04 / ES · LAB</span>
+              <h3 class="card-title">CUDA <code>sm_61</code> PQ2_0 kernel with MTP</h3>
+              <p class="card-desc">Decode and speculative (ncols 2..4) kernels on Pascal: +53.4% on tg128 with KLD 0.0. In Spanish.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://campus.theunixroot.dev/b3_4_pq2_mtp_ncols24/" target="_blank" rel="noopener noreferrer">Read →</a>
+            </div>
+          </article>
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">05 / ES · LAB</span>
+              <h3 class="card-title">Gemma 4 26B-A4B MoE pruning (closed)</h3>
+              <p class="card-desc">Expert-pruning lab on Gemma 4 26B-A4B; the line is closed and documented in the campus. In Spanish.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://campus.theunixroot.dev/b3_8_gemma4_26b_moe_prune/" target="_blank" rel="noopener noreferrer">Read →</a>
+            </div>
+          </article>
+          <article class="doc-card">
+            <div class="doc-card-body">
+              <span class="doc-index">06 / EN · NOTES</span>
+              <h3 class="card-title">Pascal <code>sm_61</code> optimizations for PQ2_0 + Q8_1</h3>
+              <p class="card-desc">Notes from the llama.cpp fork: Pascal port, R=2 decode kernel and MTP kernel, with the validation of each phase.</p>
+            </div>
+            <div class="doc-card-actions">
+              <a class="doc-link-primary" href="https://github.com/TheUnixRoot/llama.cpp/blob/HEAD/PASCAL_SM61_OPTIMIZATIONS.md" target="_blank" rel="noopener noreferrer">Read on GitHub →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="../html/cv.html">Curriculum Vitae</a>
+        <a href="../html/projects.html">AI Infra Portfolio</a>
+        <a href="../html/studies.html">Studies &amp; Benchmarks</a>
+        <a href="../articles/">Articles</a>
+        <a href="../blog/">Blog</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.querySelector("[data-theme-toggle]");
+      if (!btn) return;
+      function sync() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = isDark ? "Light" : "Dark";
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        btn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>
