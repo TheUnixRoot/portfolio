@@ -110,6 +110,8 @@
         #nav_link("cv.html", [CV], false)
         #nav_link("projects.html", [Projects], true)
         #nav_link("studies.html", [Studies], false)
+        #nav_link("../articles/", [Articles], false)
+        #nav_link("../blog/", [Blog], false)
       ])
       #html.elem("div", attrs: (class: "nav-actions"), [
         #html.elem("button", attrs: (
@@ -134,7 +136,7 @@
     #v(2pt)
     #text(size: 8.8pt, fill: text-muted)[
       Málaga, Spain (Remote · EU) |
-      #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
+      #link("mailto:juanpe.domber@theunixroot.dev")[juanpe.domber\@theunixroot.dev] |
       #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
       #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
       #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
@@ -147,7 +149,7 @@
       #html.elem("p", attrs: (class: "subtitle"), [Juan Pedro Domínguez Berdún — AI Serving, Agentic Orchestration & GPU Optimization])
       #html.elem("p", attrs: (class: "meta"), [
         Málaga, Spain (Remote · EU) ·
-        #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
+        #link("mailto:juanpe.domber@theunixroot.dev")[juanpe.domber\@theunixroot.dev] ·
         #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
         #link("https://github.com/TheUnixRoot")[GitHub] ·
         #link("https://huggingface.co/Theunixroot")[Hugging Face]
@@ -164,8 +166,8 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   "Multi-Domain MoE Inference Gateway",
   "Live Platform · Core in Private Repository",
   "OpenAI-Compatible LLM Gateway · Serverless Edge · Multi-Tenant Isolation · Privacy-by-Design",
-  url: "https://topological-moe-gateway.pages.dev/",
-  url-label: "topological-moe-gateway.pages.dev",
+  url: "https://moe.theunixroot.dev/",
+  url-label: "moe.theunixroot.dev",
   (
     [Designed and operate an OpenAI-compatible inference gateway routing requests across domain-specialized AI experts over open-weight models.],
     [Enforces zero-retention request handling and automated PII sanitization at the gateway boundary while supporting synthetic evaluation loops to improve routing quality.],
@@ -213,7 +215,7 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   "AI Infrastructure & MLOps Lab — Studies & Benchmarks",
   "English Portal & Public Repo",
   "CUDA C++ · Nsight Systems · vLLM / SGLang · Kubernetes GPU · H100 KL-QAT · Ray Train",
-  url: "https://theunixroot.github.io/portfolio/html/studies.html",
+  url: "https://theunixroot.dev/html/studies.html",
   url-html: "studies.html",
   url-label: "Studies & Benchmarks",
   (
@@ -253,8 +255,8 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
   "LogFit — Heterogeneous Parallel Compute Scheduler",
   "Monograph & Public Repository",
   "C++17 · Intel oneTBB · oneAPI / SYCL · OpenCL · Dynamic Load Balancing",
-  url: "https://theunixroot.github.io/Logfit",
-  url-label: "theunixroot.github.io/Logfit",
+  url: "https://logfit.theunixroot.dev/",
+  url-label: "logfit.theunixroot.dev",
   (
     [Dynamic parallel runtime scheduler (`LogFitEngine`, `GraphScheduler`, `PipelineScheduler`) balancing compute-graph and pipeline execution across heterogeneous CPU and GPU/accelerator backends (source: #link("https://github.com/TheUnixRoot/Logfit")[github.com/TheUnixRoot/Logfit]).],
   ),

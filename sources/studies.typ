@@ -87,6 +87,8 @@
         #nav_link("cv.html", [CV], false)
         #nav_link("projects.html", [Projects], false)
         #nav_link("studies.html", [Studies], true)
+        #nav_link("../articles/", [Articles], false)
+        #nav_link("../blog/", [Blog], false)
       ])
       #html.elem("div", attrs: (class: "nav-actions"), [
         #html.elem("button", attrs: (
@@ -111,7 +113,7 @@
     #v(2pt)
     #text(size: 8.8pt, fill: text-muted)[
       Lab Repo: #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study] |
-      #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] |
+      #link("mailto:juanpe.domber@theunixroot.dev")[juanpe.domber\@theunixroot.dev] |
       #link("https://www.linkedin.com/in/juanpedomber")[linkedin.com/in/juanpedomber] |
       #link("https://github.com/TheUnixRoot")[github.com/TheUnixRoot] |
       #link("https://huggingface.co/Theunixroot")[huggingface.co/Theunixroot]
@@ -124,7 +126,7 @@
       #html.elem("p", attrs: (class: "subtitle"), [Juan Pedro Domínguez Berdún — Research, Benchmarks & Continuous Training])
       #html.elem("p", attrs: (class: "meta"), [
         Lab Repo: #link("https://github.com/TheUnixRoot/AI-infra-study")[github.com/TheUnixRoot/AI-infra-study] ·
-        #link("mailto:juanpe.domber@gmail.com")[juanpe.domber\@gmail.com] ·
+        #link("mailto:juanpe.domber@theunixroot.dev")[juanpe.domber\@theunixroot.dev] ·
         #link("https://www.linkedin.com/in/juanpedomber")[LinkedIn] ·
         #link("https://github.com/TheUnixRoot")[GitHub] ·
         #link("https://huggingface.co/Theunixroot")[Hugging Face]
@@ -172,7 +174,7 @@ Self-directed, Master's-level technical curriculum and reproducible GPU/edge ben
 == Formal Education & Technical Training
 
 *B.Sc. in Computer Science — University of Málaga* (2014 – 2018) \
-8.5/10 average with 11 merits · Heterogeneous parallel scheduling research continued in #link("https://theunixroot.github.io/Logfit")[`Logfit`] (#link("https://github.com/TheUnixRoot/Logfit")[GitHub], C++17 / Intel oneTBB / SYCL / OpenCL).
+8.5/10 average with 11 merits · Heterogeneous parallel scheduling research continued in #link("https://logfit.theunixroot.dev/")[`Logfit`] (#link("https://github.com/TheUnixRoot/Logfit")[GitHub], C++17 / Intel oneTBB / SYCL / OpenCL).
 
 #pv(2pt)
 *Continuous Technical Training:* GitOps/ArgoCD · Terraform · AWS Serverless · Puppet

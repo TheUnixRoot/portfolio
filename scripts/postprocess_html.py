@@ -192,6 +192,8 @@ def build_footer(stem: str) -> str:
         '<a href="cv.html">CV</a>'
         '<a href="projects.html">Projects</a>'
         '<a href="studies.html">Studies</a>'
+        '<a href="../articles/">Articles</a>'
+        '<a href="../blog/">Blog</a>'
         f'<a href="{pdf_href}" download>{pdf_label}</a>'
         "</div>"
         "</footer>"
