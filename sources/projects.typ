@@ -165,13 +165,13 @@ Building on 9+ years of Cloud-Native DevOps & Platform Engineering (Kubernetes, 
 #project(
   "Multi-Domain MoE Inference Gateway",
   "Live Platform · Core in Private Repository",
-  "OpenAI-Compatible LLM Gateway · Serverless Edge · Multi-Tenant Isolation · Privacy-by-Design",
+  "OpenAI-Compatible Gateway · Cloudflare Workers · Modal vLLM (FP8 / Multi-LoRA) · GPU Snapshots · Privacy-by-Design",
   url: "https://moe.theunixroot.dev/",
   url-label: "moe.theunixroot.dev",
   (
-    [Designed and operate an OpenAI-compatible inference gateway routing requests across domain-specialized AI experts over open-weight models.],
-    [Enforces zero-retention request handling and automated PII sanitization at the gateway boundary while supporting synthetic evaluation loops to improve routing quality.],
-    [Implements multi-tenant isolation, tiered model selection, and unified observability/metering across synchronous and asynchronous workloads.],
+    [Designed and operate an OpenAI-compatible Cloudflare Worker gateway enforcing zero-retention PII sanitization, multi-tenant isolation, unified metering, and tiered domain routing across self-hosted `vLLM` (`Qwen3.5-4B` `FP8`, `--max-loras 4`, `8K` context) with `4 ms` Workers AI failover.],
+    [Provisioned scale-to-zero `1× NVIDIA L4` serving (`$0.74/h` active, `$0/h` idle at `Tasks=0`) using Modal GPU Memory Snapshots: `1.12 s` server-side / `20.54 s` client-mean restore (`13.63x` vs. `280.35 s` cold start, `$0.0042/wake`), `14.21 s` live cold-restore TTFT (`130 ms` edge wake), `5.45 GiB` model load (`8.64 s`), and `12.69 GiB` free KV-cache (`218,453` tokens, `26.67x` concurrency at `8K`).],
+    [Gated `Sequence-SFT` vs. `Top-64 KL` distillation (retaining `Sequence-SFT` after KL trailed `-5.49 pp` OOD on HumanEval) via `gpt-oss-120b` LLM-as-judge evaluation: locked production to `2/8` LoRAs (Finance, Science) while routing unselected domains such as Coding and Nutrition (`-3.57 pp` strict gate) to base weights, achieving `66.45%` across 6 macro-QA suites (`96.8%` retention vs. `Qwen4-35B` at `68.65%`, `+32.13 pp` vs. pruned `Qwen4-20B` at `34.32%`, `0.0000` repetition-4 rate).],
   ),
 )
 

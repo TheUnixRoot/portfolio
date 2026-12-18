@@ -183,7 +183,7 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
 == Selected AI Infrastructure Systems
 - *CUDA & Sub-2-Bit Kernel Optimization (`llama.cpp` · Pascal `sm_61`)*: Achieved *+53.4% CUDA decode throughput* (`49.25 tok/s`, `67.82 tok/s` with MTP) on `PQ2_0 + Q8_1 __dp4a` kernels validated through an automated hardware-in-the-loop benchmark harness (#safe_link("https://github.com/TheUnixRoot/llama.cpp", [github.com/TheUnixRoot/llama.cpp]) · #context { if target() == "html" { link("projects.html")[Portfolio] } else { safe_link("https://theunixroot.dev/html/projects.html", [Portfolio]) } }).
 - *MoE Weight Surgery & Sub-2-Bit Quantization (`Qwen4-9B-A3B` · `Qwen3.5-4B`)*: Compressed `Qwen4-35B-A3B` (`256 -> 48` experts/layer) to `9.0B` (`5.23 GiB` `Q4_K_M`, PPL `20.77 -> 10.30`) with H100 Level-1 healing (#safe_link("https://huggingface.co/Theunixroot/Qwen4-9B-A3B", [Qwen4-9B-A3B])), and shipped `KL-QAT PQ2_0` / mixed-precision 2-bit GGUFs (`1093–1448 MiB` weights fitting `2 GB` VRAM at `21.85–27.85 tok/s`: #safe_link("https://huggingface.co/Theunixroot/Qwen3.5-4B-KLQAT-PQ2_0", [Hugging Face])).
-- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible *MoE Gateway* with zero-retention PII redaction (#safe_link("https://moe.theunixroot.dev/", [moe.theunixroot.dev])), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.dev/html/projects.html", [Architecture & Systems]) } }).
+- *Multi-Domain MoE Gateway & FinOps Agentic Infra*: Built and operate an OpenAI-compatible Cloudflare Worker gateway (#safe_link("https://moe.theunixroot.dev/", [moe.theunixroot.dev])) with zero-retention PII redaction, `4 ms` Workers AI failover, and scale-to-zero Modal `1× L4` `vLLM` multi-LoRA serving (`Qwen3.5-4B` `FP8`, `1.12 s` server-side / `14.21 s` live cold-restore TTFT, `96.8%` 6-suite macro-QA retention vs. `Qwen4-35B` at `$0/h` idle), backed by a deferred batch FinOps scheduler and MCP policy control plane (#context { if target() == "html" { link("projects.html")[Full architectures] } else { safe_link("https://theunixroot.dev/html/projects.html", [Architecture & Systems]) } }).
 
 // Professional Experience
 == Professional Experience
@@ -260,9 +260,9 @@ Cloud-native infrastructure and platform engineer with 9+ years designing, autom
       [*Domain*],
       [*Technologies & Tools*],
     ),
-    [*AI Infra, LLM Serving & GPU*], [vLLM, SGLang, llama.cpp, CUDA C++ (`sm_61`), Quantization (GGUF/PQ2, KL-QAT), MoE Expert Pruning, MLflow 3, Ray Train, MCP, Ollama, ChromaDB, FinOps Batch Scheduling],
+    [*AI Infra, LLM Serving & GPU*], [vLLM (FP8, Multi-LoRA), SGLang, llama.cpp, CUDA C++ (`sm_61`), Quantization (GGUF/PQ2, KL-QAT), MoE Expert Pruning, MLflow 3, Ray Train, MCP, Ollama, ChromaDB, FinOps Batch Scheduling],
     [*Orchestration & GitOps*], [Kubernetes (EKS, AKS, Managed K8s), Flux CD, ArgoCD, Helm, Docker, Docker Swarm, AWS ECS],
-    [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Serverless Framework],
+    [*Cloud & Serverless*], [AWS (Lambda, API Gateway, CloudFront, CloudWatch, EC2, S3, Elastic Beanstalk), Azure (Functions, API Management), GCP, Cloudflare Workers / Workers AI, Modal, Serverless Framework],
     [*IaC & Configuration*], [Terraform, Terragrunt, Ansible, Chef, Puppet],
     [*Observability*], [Prometheus, Grafana, Mimir, Datadog, ELK Stack, Zabbix],
     [*Scripting & Languages*], [Python, Bash, PowerShell (scripting & automation); C\#, Java, C++, JavaScript, TypeScript],
